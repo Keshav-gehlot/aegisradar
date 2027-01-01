@@ -107,7 +107,7 @@ if (-not $Integrity.valid -or -not $IocIntegrity.valid) {
   throw 'Evidence or IOC integrity verification failed.'
 }
 $Dashboard = Invoke-WebRequest 'http://127.0.0.1:8000/' -UseBasicParsing -TimeoutSec 5
-if ($Dashboard.Content -notmatch 'Threat intelligence' -or $Dashboard.Content -notmatch 'IOC registry') {
+if ($Dashboard.Content -notmatch 'Threat intelligence' -or $Dashboard.Content -notmatch 'Local IOC records') {
   throw 'SOC dashboard did not serve the expected IOC workspace.'
 }
 

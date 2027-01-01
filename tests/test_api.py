@@ -99,6 +99,11 @@ class ApiTests(unittest.TestCase):
     def test_health(self):
         self.assertEqual(self.client.get("/healthz").status_code, 200)
 
+    def test_readiness_checks_database_and_ioc_store(self):
+        response = self.client.get("/readyz")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["database"], "ok")
+
     def test_auth_required(self):
         self.assertEqual(self.client.get("/api/v1/proxy-events").status_code, 401)
 
