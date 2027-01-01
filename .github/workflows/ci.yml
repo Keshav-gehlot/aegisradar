@@ -114,3 +114,35 @@ jobs:
           curl --fail --silent -H "X-Aegis-API-Key: $token" \
             http://127.0.0.1:8000/api/v1/summary >/tmp/aegis-summary.json
           python -c "import json; d=json.load(open('/tmp/aegis-summary.json')); assert d['proxy_events_total']==0 and d['flow_events_total']==0"
+
+  windows-validation:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install API test dependencies
+        run: python -m pip install -r services/api/requirements.txt -r tests/requirements.txt
+      - name: Compile Python services
+        run: python -m compileall -q services
+      - name: Run portable API and policy tests
+        shell: pwsh
+        run: |
+          $env:PYTHONPATH = "services/api;services"
+          python -m pytest -q tests/test_api.py tests/test_agent_policy.py tests/test_correlation.py tests/test_detection_import.py tests/test_ioc_import.py tests/test_ioc_store.py tests/test_replay.py
+      - name: Parse Windows verification script
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $PWD "scripts/verify-day1.ps1"),
+            [ref]$tokens,
+            [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | Format-List
+            throw "PowerShell verification script contains syntax errors."
+          }
+          Write-Host "PowerShell syntax check passed."
