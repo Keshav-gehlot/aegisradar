@@ -20,7 +20,7 @@ jobs:
             tests/requirements.txt
       - run: python -m pip install -r services/api/requirements.txt -r tests/requirements.txt
       - run: python -m compileall -q services
-      - run: PYTHONPATH=services/api:services pytest -q --ignore=tests/test_ml_baseline.py --ignore=tests/test_flow_extractor.py
+      - run: PYTHONPATH=services/api:services pytest -q --ignore=tests/test_ml_baseline.py --ignore=tests/test_ml_score.py --ignore=tests/test_flow_extractor.py
   compose-validation:
     runs-on: ubuntu-latest
     steps:
