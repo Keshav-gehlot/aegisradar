@@ -29,6 +29,8 @@ jobs:
       - name: Create CI-only Compose environment
         run: cp .env.example .env
       - run: docker compose config -q
+      - name: Validate Nginx proxy configuration
+        run: docker run --rm --add-host juice-shop:127.0.0.1 -v "${{ github.workspace }}/infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro" nginx:stable-alpine nginx -t
 
   ml-baseline:
     runs-on: ubuntu-latest
