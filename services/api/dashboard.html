@@ -43,7 +43,7 @@ main{min-width:0;padding:28px clamp(18px,3.2vw,46px) 46px}.topbar{display:flex;a
 <section class="view active" id="view-overview">
   <div class="grid">
     <article class="card"><div class="card-head"><span>Proxy events stored</span><span class="accent">01</span></div><div class="card-value" id="metric-events">—</div><div class="card-foot">Persisted evidence records</div></article>
-    <article class="card"><div class="card-head"><span>Evidence integrity</span><span class="accent">02</span></div><div class="card-value" id="metric-integrity">Locked</div><div class="card-foot">Verifiable hash-chain status</div></article>
+    <article class="card"><div class="card-head"><span>Evidence integrity</span><span class="accent">02</span></div><div class="card-value" id="metric-integrity">Locked</div><div class="card-foot">Verifiable hash-chain status</div></article><article class="card"><div class="card-head"><span>Network flows</span><span class="accent">05</span></div><div class="card-value" id="metric-flows">—</div><div class="card-foot">Offline PCAP flow records</div></article>
     <article class="card"><div class="card-head"><span>Latest HTTP status</span><span class="accent">03</span></div><div class="card-value" id="metric-status">—</div><div class="card-foot">From most recent stored event</div></article>
     <article class="card"><div class="card-head"><span>Evidence freshness</span><span class="accent">04</span></div><div class="card-value" id="metric-fresh">—</div><div class="card-foot">Timestamp of latest observed request</div></article>
   </div>
@@ -54,14 +54,14 @@ main{min-width:0;padding:28px clamp(18px,3.2vw,46px) 46px}.topbar{display:flex;a
   <div class="section-title"><div><h2>Evidence explorer</h2><p>Authenticated, read-only view of persisted proxy telemetry.</p></div><input class="search" id="event-search" placeholder="Filter trace, path, client…" aria-label="Filter events"></div>
   <div class="panel"><div class="panel-top"><strong>Stored proxy events</strong><span id="evidence-count">0 records</span></div><div class="table-wrap"><table><thead><tr><th>Trace ID</th><th>Observed at</th><th>Method</th><th>Path</th><th>Status</th><th>Bytes</th><th>Client IP</th></tr></thead><tbody id="evidence-rows"><tr><td colspan="7" class="empty">No evidence loaded.</td></tr></tbody></table></div></div>
 </section>
-<section class="view" id="view-detection"><div class="notice"><strong>NIDS detection workspace is not connected yet.</strong>The repository now contains a reproducible CPU Random Forest baseline scaffold. Dataset ingestion, flow extraction, evaluation artifacts and live inference must be integrated and independently tested before detection metrics appear here.</div></section>
+<section class="view" id="view-detection"><div class="grid"><article class="card"><div class="card-head"><span>Imported flow records</span></div><div class="card-value" id="nids-flow-count">—</div><div class="card-foot">Offline PCAP / PCAPNG parsing</div></article><article class="card"><div class="card-head"><span>Model status</span></div><div class="card-value">Not loaded</div><div class="card-foot">No inference metrics are being claimed</div></article></div><div class="section-title"><div><h2>Recent network flows</h2><p>Flow features extracted from local capture files and ingested into the evidence API.</p></div></div><div class="panel"><div class="panel-top"><strong>Flow records</strong><span id="flow-count">0 records</span></div><div class="table-wrap"><table><thead><tr><th>Flow ID</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Packets</th><th>Bytes</th><th>Duration</th></tr></thead><tbody id="flow-rows"><tr><td colspan="7" class="empty">No flow records loaded.</td></tr></tbody></table></div></div><div class="notice" style="margin-top:16px"><strong>Detection model not loaded.</strong>The CPU Random Forest baseline is available as a separate training utility. Train it on labelled, provenance-tracked flows before showing classification results here.</div></section>
 <section class="view" id="view-agents"><div class="notice"><strong>Agent orchestration is policy-only at this stage.</strong>The current module enforces an allowlist, permitted action names and a per-run action budget. No autonomous scanning or arbitrary command execution is enabled.</div></section>
 <section class="view" id="view-intel"><div class="notice"><strong>Threat intelligence enrichment is not connected yet.</strong>IOC feeds, source provenance, expiry, confidence and false-positive handling will be added before any intelligence verdict is displayed.</div></section>
 <section class="view" id="view-settings"><div class="notice"><strong>Local connection settings</strong>The dashboard calls the same-origin API. The token is held only in page memory for this session. Reloading the page clears it. The API remains bound to 127.0.0.1 by the Compose configuration.</div></section>
 </main></div>
 <script>
 (() => {
-  const state = { token: "", events: [] };
+  const state = { token: "", events: [], flows: [] };
   const $ = (id) => document.getElementById(id);
   const titles = {overview:"Security overview",evidence:"Evidence explorer",detection:"NIDS detection",agents:"Agent runs",intel:"Threat intelligence",settings:"Local settings"};
   function setApi(ok, label) { $("api-dot").classList.toggle("ok", ok); $("api-status").textContent = label; if(!ok) $("metric-integrity").textContent = "Unknown"; }
@@ -78,6 +78,12 @@ main{min-width:0;padding:28px clamp(18px,3.2vw,46px) 46px}.topbar{display:flex;a
     else {const frag=document.createDocumentFragment();filtered.forEach(e=>{const tr=document.createElement("tr");cell(tr,e.trace_id,"mono");cell(tr,e.observed_at);cell(tr,e.method);cell(tr,e.path);cell(tr,e.status,e.status>=500?"pill warn":"pill good");cell(tr,e.bytes_sent);cell(tr,e.client_ip);frag.appendChild(tr);});all.replaceChildren(frag);}
     $("overview-count").textContent=state.events.length+" records loaded";
     $("metric-events").textContent=String(state.events.length);
+    $("metric-flows").textContent=String(state.flows.length);
+    $("nids-flow-count").textContent=String(state.flows.length);
+    $("flow-count").textContent=state.flows.length+" records";
+    const flowBody=$("flow-rows");
+    if(!state.flows.length) emptyRow(flowBody,7,"No offline flow records ingested yet.");
+    else {const flowFrag=document.createDocumentFragment();state.flows.slice(0,100).forEach(f=>{const tr=document.createElement("tr");cell(tr,f.flow_id,"mono");cell(tr,f.src_ip+":"+f.src_port);cell(tr,f.dst_ip+":"+f.dst_port);cell(tr,f.protocol===6?"TCP":f.protocol===17?"UDP":String(f.protocol));cell(tr,f.packets);cell(tr,f.bytes);cell(tr,Number(f.duration_ms).toFixed(1)+" ms");flowFrag.appendChild(tr);});flowBody.replaceChildren(flowFrag);}
     $("metric-status").textContent=recent.length?String(recent[0].status):"—";
     $("metric-fresh").textContent=recent.length?new Date(recent[0].observed_at).toLocaleString():"—";
   }
@@ -89,7 +95,11 @@ main{min-width:0;padding:28px clamp(18px,3.2vw,46px) 46px}.topbar{display:flex;a
       if(!state.token) { $("metric-integrity").textContent = "Locked"; return; }
       const response=await fetch("/api/v1/proxy-events?limit=200",{headers:{"X-Aegis-API-Key":state.token},cache:"no-store"});
       if(!response.ok) throw new Error(response.status===401?"Invalid API token":"Evidence request failed ("+response.status+")");
-      const payload=await response.json(); state.events=payload.items||[]; renderRows();
+      const payload=await response.json(); state.events=payload.items||[];
+      const flowsResponse=await fetch("/api/v1/flows?limit=100",{headers:{"X-Aegis-API-Key":state.token},cache:"no-store"});
+      if(!flowsResponse.ok) throw new Error("Flow request failed ("+flowsResponse.status+")");
+      const flowPayload=await flowsResponse.json(); state.flows=flowPayload.items||[];
+      renderRows();
       const integrityResponse=await fetch("/api/v1/integrity",{headers:{"X-Aegis-API-Key":state.token},cache:"no-store"});
       if(!integrityResponse.ok) throw new Error("Integrity verification failed ("+integrityResponse.status+")");
       const integrity=await integrityResponse.json();
