@@ -2,7 +2,7 @@
 
 A local, isolated purple-team research platform for correlating authorized cyber-range activity, network detection telemetry, independently verified findings, and threat intelligence.
 
-## Current milestone: Day 1 foundation
+## Current milestone: integrated local research MVP
 
 This first vertical slice contains:
 - An OWASP Juice Shop target on an internal Docker network.
@@ -12,6 +12,11 @@ This first vertical slice contains:
 - An authenticated FastAPI evidence-ingestion service with SQLite persistence and idempotent trace IDs.
 - A one-way log collector between the range and control networks.
 - A Windows PowerShell verification script.
+- An authenticated SOC dashboard for proxy evidence, offline network flows and local IOC records.
+- Separate integrity checks for proxy events, PCAP-derived flow records and IOC registry entries.
+- CPU Random Forest training/evaluation with capture/session-grouped holdout support.
+- An offline PCAP/PCAPNG flow extractor and loopback-only ingestion client.
+- Local IOC parsing and expiry-aware IP matching with explicit unverified provenance.
 
 ## Requirements
 
@@ -37,12 +42,28 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\scripts\verify-day1.ps1
 ```
 
-Run unit tests:
+Run the API tests:
 
 ```powershell
 python -m pip install -r tests/requirements.txt
-$env:PYTHONPATH = "services/api"
-python -m pytest -q
+$env:PYTHONPATH = "services/api;services"
+python -m pytest -q --ignore=tests/test_ml_baseline.py --ignore=tests/test_flow_extractor.py
+```
+
+Extract and ingest PCAP flows:
+
+```powershell
+python -m pip install -r services/flow_extractor/requirements.txt
+python services/flow_extractor/extract.py .\captures\authorized-lab.pcap --out artifacts\flows.json
+python scripts/ingest-flows.py artifacts\flows.json --dry-run
+```
+
+Train with labelled flows and capture/session grouping:
+
+```powershell
+python -m pip install -r services/ml_nids/requirements.txt
+$env:PYTHONPATH = "services"
+python services/ml_nids/baseline.py .\datasets\labelled-flows.json --group-field capture_id
 ```
 
 ## Security boundary
@@ -63,4 +84,4 @@ See `docs/` for the audit, architecture decisions, execution schedule, and verif
 - A CPU Random Forest flow-classification baseline is in `services/ml_nids/`. It is a research scaffold; no real dataset metrics are claimed.
 - The agent policy module is a deterministic guardrail only. It does not launch scans or execute arbitrary commands.
 
-The dashboard's NIDS, agent-run and threat-intelligence workspaces are intentionally marked as not integrated until their data contracts and independent tests exist.
+The dashboard displays imported network flows and local IOC records/matches. Model classifications remain unavailable until a model is trained on labelled, provenance-tracked data. Agent execution remains policy-only; no autonomous actions are enabled.
