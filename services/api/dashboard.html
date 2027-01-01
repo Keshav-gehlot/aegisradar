@@ -56,12 +56,29 @@ main{min-width:0;padding:28px clamp(18px,3.2vw,46px) 46px}.topbar{display:flex;a
 </section>
 <section class="view" id="view-detection"><div class="grid"><article class="card"><div class="card-head"><span>Imported flow records</span></div><div class="card-value" id="nids-flow-count">—</div><div class="card-foot">Offline PCAP / PCAPNG parsing</div></article><article class="card"><div class="card-head"><span>Model status</span></div><div class="card-value">Not loaded</div><div class="card-foot">No inference metrics are being claimed</div></article></div><div class="section-title"><div><h2>Recent network flows</h2><p>Flow features extracted from local capture files and ingested into the evidence API.</p></div></div><div class="panel"><div class="panel-top"><strong>Flow records</strong><span id="flow-count">0 records</span></div><div class="table-wrap"><table><thead><tr><th>Flow ID</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Packets</th><th>Bytes</th><th>Duration</th></tr></thead><tbody id="flow-rows"><tr><td colspan="7" class="empty">No flow records loaded.</td></tr></tbody></table></div></div><div class="notice" style="margin-top:16px"><strong>Detection model not loaded.</strong>The CPU Random Forest baseline is available as a separate training utility. Train it on labelled, provenance-tracked flows before showing classification results here.</div></section>
 <section class="view" id="view-agents"><div class="notice"><strong>Agent orchestration is policy-only at this stage.</strong>The current module enforces an allowlist, permitted action names and a per-run action budget. No autonomous scanning or arbitrary command execution is enabled.</div></section>
-<section class="view" id="view-intel"><div class="notice"><strong>Threat intelligence enrichment is not connected yet.</strong>IOC feeds, source provenance, expiry, confidence and false-positive handling will be added before any intelligence verdict is displayed.</div></section>
+<section class="view" id="view-intel">
+<div class="grid"><article class="card"><div class="card-head"><span>Active indicators</span></div><div class="card-value" id="ioc-total">—</div><div class="card-foot">Within first-seen / expiry window</div></article><article class="card"><div class="card-head"><span>Flow matches</span></div><div class="card-value" id="ioc-match-total">—</div><div class="card-foot">Exact endpoint IP matches</div></article></div>
+<div class="section-title"><div><h2>Add local indicator</h2><p>Manual/local IOC entry. Source claims remain unverified.</p></div></div>
+<div class="panel"><form id="ioc-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:16px">
+<label>Type<select id="ioc-type" required><option value="ipv4">IPv4</option><option value="ipv6">IPv6</option><option value="domain">Domain</option><option value="sha256">SHA-256</option></select></label>
+<label>Value<input id="ioc-value" required maxlength="2048" placeholder="203.0.113.77"></label>
+<label>Source<input id="ioc-source" required maxlength="256" value="manual-local"></label>
+<label>Confidence<input id="ioc-confidence" type="number" min="0" max="100" value="50" required></label>
+<label>First seen (local time)<input id="ioc-first" type="datetime-local" required></label>
+<label>Expires (local time)<input id="ioc-expires" type="datetime-local" required></label>
+<label style="grid-column:span 2">Reference<input id="ioc-reference" maxlength="2048" placeholder="Local analyst/source note"></label>
+<div style="display:flex;align-items:end"><button class="btn" type="submit" id="ioc-submit">Add indicator</button></div>
+</form><div id="ioc-feedback" style="padding:0 16px 14px;color:var(--muted);font-size:12px" role="status">Timestamps are converted to UTC. No external feed is contacted.</div></div>
+<div class="section-title"><div><h2>Indicator registry</h2><p>Active records with expiry and provenance metadata.</p></div></div>
+<div class="panel"><div class="panel-top"><strong>Local IOC records</strong><span id="ioc-count">0 indicators</span></div><div class="table-wrap"><table><thead><tr><th>Type</th><th>Value</th><th>Source</th><th>Confidence</th><th>Expires</th><th>Provenance</th></tr></thead><tbody id="ioc-rows"><tr><td colspan="6" class="empty">Connect to load indicators.</td></tr></tbody></table></div></div>
+<div class="section-title"><div><h2>Flow indicator matches</h2><p>Exact IP matches are not confirmed threat verdicts.</p></div></div>
+<div class="panel"><div class="panel-top"><strong>Unverified matches</strong><span id="ioc-match-count">0 matches</span></div><div class="table-wrap"><table><thead><tr><th>Flow ID</th><th>Indicator</th><th>Matched field</th><th>Source</th><th>Confidence</th><th>Verdict</th></tr></thead><tbody id="ioc-match-rows"><tr><td colspan="6" class="empty">No matches loaded.</td></tr></tbody></table></div></div>
+</section>
 <section class="view" id="view-settings"><div class="notice"><strong>Local connection settings</strong>The dashboard calls the same-origin API. The token is held only in page memory for this session. Reloading the page clears it. The API remains bound to 127.0.0.1 by the Compose configuration.</div></section>
 </main></div>
 <script>
 (() => {
-  const state = { token: "", events: [], flows: [] };
+  const state = { token: "", events: [], flows: [], iocs: [], matches: [] };
   const $ = (id) => document.getElementById(id);
   const titles = {overview:"Security overview",evidence:"Evidence explorer",detection:"NIDS detection",agents:"Agent runs",intel:"Threat intelligence",settings:"Local settings"};
   function setApi(ok, label) { $("api-dot").classList.toggle("ok", ok); $("api-status").textContent = label; if(!ok) $("metric-integrity").textContent = "Unknown"; }
@@ -84,6 +101,16 @@ main{min-width:0;padding:28px clamp(18px,3.2vw,46px) 46px}.topbar{display:flex;a
     const flowBody=$("flow-rows");
     if(!state.flows.length) emptyRow(flowBody,7,"No offline flow records ingested yet.");
     else {const flowFrag=document.createDocumentFragment();state.flows.slice(0,100).forEach(f=>{const tr=document.createElement("tr");cell(tr,f.flow_id,"mono");cell(tr,f.src_ip+":"+f.src_port);cell(tr,f.dst_ip+":"+f.dst_port);cell(tr,f.protocol===6?"TCP":f.protocol===17?"UDP":String(f.protocol));cell(tr,f.packets);cell(tr,f.bytes);cell(tr,Number(f.duration_ms).toFixed(1)+" ms");flowFrag.appendChild(tr);});flowBody.replaceChildren(flowFrag);}
+    $("ioc-total").textContent=String(state.iocs.length);
+    $("ioc-match-total").textContent=String(state.matches.length);
+    $("ioc-count").textContent=state.iocs.length+" active indicators";
+    $("ioc-match-count").textContent=state.matches.length+" matches";
+    const iocBody=$("ioc-rows");
+    if(!state.iocs.length) emptyRow(iocBody,6,"No active indicators.");
+    else {const frag=document.createDocumentFragment();state.iocs.forEach(i=>{const tr=document.createElement("tr");cell(tr,i.indicator_type);cell(tr,i.value,"mono");cell(tr,i.source);cell(tr,i.confidence);cell(tr,new Date(i.expires_at).toLocaleString());cell(tr,i.provenance_status,"pill warn");frag.appendChild(tr);});iocBody.replaceChildren(frag);}
+    const matchBody=$("ioc-match-rows");
+    if(!state.matches.length) emptyRow(matchBody,6,"No active IP indicator matches.");
+    else {const frag=document.createDocumentFragment();state.matches.forEach(m=>{const tr=document.createElement("tr");cell(tr,m.flow_id,"mono");cell(tr,m.indicator,"mono");cell(tr,m.matched_field);cell(tr,m.source);cell(tr,m.confidence);cell(tr,m.verdict,"pill warn");frag.appendChild(tr);});matchBody.replaceChildren(frag);}
     $("metric-status").textContent=recent.length?String(recent[0].status):"—";
     $("metric-fresh").textContent=recent.length?new Date(recent[0].observed_at).toLocaleString():"—";
   }
@@ -99,20 +126,51 @@ main{min-width:0;padding:28px clamp(18px,3.2vw,46px) 46px}.topbar{display:flex;a
       const flowsResponse=await fetch("/api/v1/flows?limit=100",{headers:{"X-Aegis-API-Key":state.token},cache:"no-store"});
       if(!flowsResponse.ok) throw new Error("Flow request failed ("+flowsResponse.status+")");
       const flowPayload=await flowsResponse.json(); state.flows=flowPayload.items||[];
+      const iocResponse=await fetch("/api/v1/iocs?limit=200&active_only=true",{headers:{"X-Aegis-API-Key":state.token},cache:"no-store"});
+      if(!iocResponse.ok) throw new Error("IOC request failed ("+iocResponse.status+")");
+      const iocPayload=await iocResponse.json(); state.iocs=iocPayload.items||[];
+      const matchResponse=await fetch("/api/v1/ioc-matches?limit=200",{headers:{"X-Aegis-API-Key":state.token},cache:"no-store"});
+      if(!matchResponse.ok) throw new Error("IOC matches failed ("+matchResponse.status+")");
+      const matchPayload=await matchResponse.json(); state.matches=matchPayload.items||[];
       renderRows();
       const integrityResponse=await fetch("/api/v1/integrity",{headers:{"X-Aegis-API-Key":state.token},cache:"no-store"});
       if(!integrityResponse.ok) throw new Error("Integrity verification failed ("+integrityResponse.status+")");
       const integrity=await integrityResponse.json();
+      const iocIntegrityResponse=await fetch("/api/v1/iocs/integrity",{headers:{"X-Aegis-API-Key":state.token},cache:"no-store"});
+      if(!iocIntegrityResponse.ok) throw new Error("IOC integrity failed ("+iocIntegrityResponse.status+")");
+      const iocIntegrity=await iocIntegrityResponse.json();
+      integrity.valid=Boolean(integrity.valid && iocIntegrity.valid);
       $("metric-integrity").textContent=integrity.valid?"Valid":"Invalid";
       $("metric-integrity").style.color=integrity.valid?"var(--green)":"var(--red)";
       $("connection-error").textContent=integrity.valid?"":"Evidence chain integrity check failed.";
     } catch(e) { setApi(false,"API unavailable"); if(state.token) $("connection-error").textContent=e.message; }
   }
+  async function submitIoc(event) {
+    event.preventDefault();
+    if(!state.token) { $("ioc-feedback").textContent="Connect to the API before adding an indicator."; return; }
+    const first=new Date($("ioc-first").value), expires=new Date($("ioc-expires").value);
+    if(!$("ioc-first").value || !$("ioc-expires").value || !Number.isFinite(first.getTime()) || !Number.isFinite(expires.getTime()) || expires<=first) {
+      $("ioc-feedback").textContent="Provide valid timestamps; expiry must be later than first seen."; return;
+    }
+    const payload={indicator_type:$("ioc-type").value,value:$("ioc-value").value.trim(),
+      source:$("ioc-source").value.trim(),confidence:Number($("ioc-confidence").value),
+      first_seen:first.toISOString(),expires_at:expires.toISOString(),
+      reference:$("ioc-reference").value.trim()};
+    $("ioc-submit").disabled=true;
+    try {
+      const response=await fetch("/api/v1/iocs",{method:"POST",headers:{"Content-Type":"application/json","X-Aegis-API-Key":state.token},body:JSON.stringify(payload)});
+      const result=await response.json();
+      if(!response.ok) throw new Error(Array.isArray(result.detail)?result.detail.map(e=>e.msg).join("; "):result.detail||"IOC submission failed");
+      $("ioc-feedback").textContent=result.duplicate?"This exact record already exists.":"Indicator added; source provenance remains unverified.";
+      $("ioc-form").reset(); $("ioc-source").value="manual-local"; $("ioc-confidence").value="50"; refresh();
+    } catch(error) { $("ioc-feedback").textContent=error.message; }
+    finally { $("ioc-submit").disabled=false; }
+  }
   function connect() { state.token=$("api-token").value.trim(); if(state.token.length<32){$("connection-error").textContent="Enter the local API token (minimum 32 characters).";return;} refresh(); }
   function showView(name) { document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name)); document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name)); $("page-title").textContent=titles[name]||"AegisRadar"; }
   document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
   document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.go)));
-  $("connect").addEventListener("click",connect); $("refresh").addEventListener("click",refresh);
+  $("connect").addEventListener("click",connect); $("refresh").addEventListener("click",refresh); $("ioc-form").addEventListener("submit",submitIoc);
   $("event-search").addEventListener("input",renderRows);
   $("api-token").addEventListener("keydown",e=>{if(e.key==="Enter")connect();});
   refresh();
