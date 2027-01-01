@@ -125,6 +125,17 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(response.json()["state"], "rejected_by_policy")
         self.assertFalse(response.json()["execution_enabled"])
 
+    def test_agent_policy_denies_implicit_port(self):
+        response = self.client.post("/api/v1/agent/plans", json={
+            "target": "juice-shop",
+            "action": "health_check",
+            "purpose": "A target without an explicit port must be denied.",
+            "requested_by": "test-operator",
+        }, headers=self.headers)
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()["allowed"])
+        self.assertEqual(response.json()["policy_reason"], "target_not_allowlisted")
+
     def test_agent_policy_denies_arbitrary_action(self):
         response = self.client.post("/api/v1/agent/plans", json={
             "target": "juice-shop:3000",
