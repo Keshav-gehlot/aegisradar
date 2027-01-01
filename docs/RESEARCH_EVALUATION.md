@@ -9,10 +9,12 @@
 - Keep a final campaign/time-based holdout untouched until the model and thresholds are frozen.
 
 ## Model comparison and metrics
-- Compare a simple statistical baseline, Random Forest and Isolation Forest.
+- Compare a simple statistical baseline, Random Forest, PyTorch MLP and Isolation Forest.
 - Report class balance, confusion matrix, precision, recall, F1, PR-AUC, ROC-AUC, false positives/hour and p50/p95 inference latency.
 - Run ablations for flow features, trace correlation and ground-truth labels.
 - Use repeated seeds and confidence intervals where sample size permits.
+- Keep the CPU Random Forest as the benchmark; report PyTorch MLP device, CUDA/PyTorch version, GPU memory, epochs and batch size.
+- Treat softmax/Random Forest outputs as uncalibrated scores until a separate calibration protocol is evaluated.
 
 ## Evidence quality
 - Label synthetic and replay-generated results clearly; do not present them as real-world validation.
