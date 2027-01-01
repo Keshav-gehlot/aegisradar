@@ -6,7 +6,7 @@ from datetime import datetime,timezone
 from pathlib import Path
 from typing import Annotated,Literal
 from fastapi import APIRouter,Depends,Header,HTTPException,Query
-from pydantic import BaseModel,ConfigDict,Field,field_validator
+from pydantic import BaseModel,ConfigDict,Field,field_validator,model_validator
 
 DB_PATH=Path(os.getenv("AEGIS_DB_PATH","./aegis.db"))
 API_TOKEN=os.getenv("AEGIS_API_TOKEN","")
@@ -83,6 +83,15 @@ class ModelDetection(BaseModel):
         total=sum(value.values())
         if abs(total-1.0)>0.02: raise ValueError("class scores must sum to approximately 1.0")
         return value
+
+    @model_validator(mode="after")
+    def predicted_class_matches_scores(self):
+        if self.predicted_label not in self.class_scores:
+            raise ValueError("predicted_label must be present in class_scores")
+        top_label=max(self.class_scores, key=self.class_scores.get)
+        if self.predicted_label != top_label:
+            raise ValueError("predicted_label must be the highest-scoring class")
+        return self
 
 def payload_for(record,scored_at):
     return {"flow_id":record.flow_id,"model_artifact_sha256":record.model_artifact_sha256,
