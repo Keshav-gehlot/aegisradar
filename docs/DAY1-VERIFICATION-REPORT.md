@@ -1,9 +1,11 @@
 # AegisRadar verification report
 
 **Report date:** 2027-01-01  
-**Final repository HEAD:** `d9b00e8bc9862fba985d0d54074e385d70bca8a8`  
+**Implementation revision verified by CI:** `d9b00e8bc9862fba985d0d54074e385d70bca8a8`  
 **GitHub Actions run:** `53121791762`  
 **Branch:** `main`
+
+Subsequent commits on this branch updated documentation only; no application or test code changed after the verified implementation revision.
 
 ## Automated verification — PASS
 
