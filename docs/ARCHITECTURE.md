@@ -32,9 +32,11 @@ Flow JSON is imported through a loopback-only client and stored in its own hash 
 
 ## NIDS path
 
-The CPU Random Forest baseline validates numeric flow features, records the dataset SHA-256 and supports capture/session-grouped holdout to reduce train/test leakage. The scoring CLI outputs class scores, model artifact SHA-256 and explicit uncalibrated/analyst-review metadata. A separate importer accepts only those review-labelled records and stores them against existing flow IDs.
+The scikit-learn Random Forest is the CPU benchmark. A separate PyTorch MLP uses the same five flow features and capture/session-grouped holdout. The MLP chooses CUDA when available or can be forced to CPU; on the Windows workstation it is intended to use the RTX 2060. Its artifact records the dataset checksum, feature schema, scaler parameters and state dictionary. The scoring CLI emits class scores, model artifact SHA-256 and model-specific score semantics.
 
-No real-world accuracy is claimed. Random Forest probabilities are not calibrated confidence values. Evaluation still needs real labelled captures, cross-campaign/time holdout, false positives per hour, inference latency and baseline comparisons. RTX 2060 CUDA integration is a later workstation-specific milestone; Day 1/CI use CPU.
+The API accepts imported scores only for existing flow IDs and records the model hash, score semantics and analyst-review state. Random Forest and MLP outputs are both explicitly uncalibrated; neither is an automatic threat verdict. CI validates MLP training/scoring on CPU. The actual RTX 2060 CUDA path remains a workstation-specific check via `scripts/verify-gpu.ps1`.
+
+No real-world accuracy is claimed. Evaluation still needs real labelled captures, cross-campaign/time holdout, false positives per hour, inference latency, calibration analysis and model comparisons.
 
 ## Threat intelligence
 
