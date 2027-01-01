@@ -12,6 +12,15 @@ class AgentPolicyTests(unittest.TestCase):
         self.assertFalse(authorize_target("juice-shop.attacker.invalid:3000"))
     def test_unapproved_port_rejected(self):
         self.assertFalse(authorize_target("http://localhost:22"))
+
+    def test_proxy_port_not_allowed_on_juice_shop_host(self):
+        self.assertFalse(authorize_target("http://juice-shop:8080"))
+
+    def test_target_port_not_allowed_on_loopback_host(self):
+        self.assertFalse(authorize_target("http://127.0.0.1:3000"))
+
+    def test_loopback_host_exact_proxy_pair_allowed(self):
+        self.assertTrue(authorize_target("http://localhost:8080"))
     def test_missing_port_rejected(self):
         self.assertFalse(authorize_target("juice-shop"))
     def test_non_http_scheme_rejected(self):
