@@ -1,57 +1,72 @@
-# Day 1 verification report
+# AegisRadar verification report
 
 **Report date:** 2027-01-01  
-**Repository:** `Keshav-gehlot/aegisradar`  
-**Verified commit:** `bedbbde313be35a5455fbd9fa8105e63738f63f0`
+**Verified implementation commit:** `ddd11dbfe6f68158f61cd0e4676294cd3f62f9ff`  
+**GitHub Actions run:** `53121637811`  
+**Branch:** `main`
 
 ## Automated verification — PASS
 
-GitHub Actions run `53118324507` completed successfully. All eight jobs passed:
+All nine CI jobs completed successfully:
 
-| Job | Result |
+| CI job | Result |
 |---|---:|
-| Python API/service suite | 82 passed |
-| Windows portable API/policy suite | 82 passed |
-| PowerShell syntax parser | Passed |
-| CPU ML baseline + scoring | 11 passed |
-| Offline PCAP flow extraction | 5 passed |
-| Local IOC parser/store | 8 passed |
+| Linux API/service suite | 98 passed |
+| Windows API/policy suite | 98 passed |
+| Random Forest tests | 11 passed |
+| PyTorch MLP CPU tests | 3 passed |
+| Offline PCAP/PCAPNG flow tests | 5 passed |
+| Local IOC tests | 8 passed |
 | Dashboard JavaScript syntax | Passed |
+| Compose configuration validation | Passed |
+| Nginx configuration validation (`nginx -t`) | Passed |
 | Docker API image build/start/readiness/auth smoke test | Passed |
-| Docker Compose configuration validation | Passed |
+| PowerShell parser for both Windows scripts | Passed |
 
-The Python API test run emitted one non-failing Starlette/httpx deprecation warning. It did not affect the test result.
+The Linux and Windows API test jobs each emitted one non-failing Starlette/httpx deprecation warning. It did not affect either test result.
 
-## What these tests establish
+## End-to-end research pipeline checks — PASS
 
-- Python service modules compile.
-- API routes validate authentication, payloads, duplicate/conflicting IDs, agent-plan decisions, detection score ingestion and local evidence integrity.
-- ML training/scoring mechanics run on CPU test fixtures; this is not a real dataset performance claim.
-- Offline flow parsing handles bidirectional TCP/UDP fixtures and idle-timeout splitting.
-- IOC parsing and expiry-aware matching tests pass; included IOC data is synthetic.
-- Dashboard JavaScript parses successfully.
-- The API Docker image builds, starts, reaches `/readyz`, serves the dashboard and responds to an authenticated summary request.
-- The Windows runner executes the portable Python tests and parses the PowerShell verification script.
+The CI workflow also exercises two complete synthetic NIDS mechanics paths:
 
-## Windows workstation checks still pending
+- Random Forest: capture-grouped training on the committed synthetic labelled fixture, scoring eight synthetic flows, and successful prediction-file dry-run validation by the importer.
+- PyTorch MLP: CPU training with capture-grouped holdout, scoring eight synthetic flows, and successful prediction-file dry-run validation by the importer.
 
-GitHub's Windows runner is not the user's Windows workstation. The following remain unverified on the target PC:
+The synthetic fixtures validate pipeline mechanics only. Their metrics are not real-world NIDS performance evidence.
 
-- Docker Desktop/WSL2 engine availability and local image pulls.
-- Full multi-container Compose startup with the Juice Shop target and log collector.
-- Live proxy-generated trace ID delivery through the named log-volume collector.
-- Full end-to-end PowerShell integration script against the user's local Docker Desktop.
-- RTX 2060 driver visibility and actual CUDA/PyTorch compatibility.
+## What these checks establish
 
-Run from the repository root in PowerShell:
+- Python services compile and the API routes enforce authentication, payload validation, idempotency and conflicting-ID rejection.
+- Proxy, flow, IOC, agent-plan and model-detection hash chains validate, and tampering tests prove modified records are detected.
+- Agent proposals are constrained to exact local host/port pairs and permitted action labels; approvals remain `approved_no_execution`.
+- Imported model outputs must reference an existing flow, have valid class scores, identify the highest-scoring class and remain analyst-review-only.
+- Local IOC matches are expiry-aware and explicitly labelled unverified.
+- The dashboard parses and displays model score semantics, artifact hashes and analyst-review states.
+- Compose syntax, Nginx syntax, API image build/start, API readiness and an authenticated API request were exercised in CI.
+- A Windows GitHub runner executed the portable API/policy tests and parsed both PowerShell verification scripts.
+
+## Workstation-only checks still pending
+
+GitHub-hosted runners are not the user's Windows PC and do not have access to the user's RTX 2060. The following remain unverified on that machine:
+
+1. Full Docker Desktop/WSL2 multi-container startup with the Juice Shop target, Nginx and log collector.
+2. Live proxy-generated trace ID delivery through the collector into the local SQLite evidence store.
+3. Full end-to-end execution of `scripts/verify-day1.ps1` against the local Docker Desktop installation.
+4. RTX 2060 driver visibility and an actual CUDA matrix multiplication using the user's Windows PyTorch environment. Run `scripts/verify-gpu.ps1 -RequireCuda` after installing a compatible CUDA-enabled PyTorch build.
+5. Detection quality on real independently labelled authorized capture data, including campaign/time holdout, false positives per hour, calibration and inference latency.
+
+## Run locally when the workstation is available
+
+From the repository root in PowerShell:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
 .\scripts\verify-day1.ps1
+.\scripts\verify-gpu.ps1 -RequireCuda
 ```
 
-Do not mark the workstation integration gate complete until that script reports `AEGISRADAR LOCAL INTEGRATION VERIFICATION PASSED`.
+Use `docs/LOCAL-OPERATIONS.md` for the full setup, authorized PCAP workflow, Random Forest/MLP training, IOC import and local API commands.
 
 ## Acceptance boundary
 
-The automated tests and API image smoke test verify service mechanics. They do not prove target-side request causality, detection accuracy, threat intelligence source trust, production-grade immutable evidence, or an operational autonomous agent. The current agent feature records proposals and human decisions only; approval does not execute actions.
+The current deliverable is an integrated local research MVP, not production SOC certification. Local SHA-256 chains are tamper-evident, not immutable WORM storage or externally signed timestamps. HTTP request IDs are not TCP flow IDs; confirmed target attribution requires trusted target-side instrumentation. IOC source claims are unverified. NIDS scores are uncalibrated and require analyst review. Agent approval records a decision but does not execute an action.
