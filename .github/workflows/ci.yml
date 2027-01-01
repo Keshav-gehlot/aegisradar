@@ -51,3 +51,13 @@ jobs:
       - run: python -m pip install -r services/flow_extractor/requirements.txt
       - run: python -m pip install pytest
       - run: PYTHONPATH=services pytest -q tests/test_flow_extractor.py
+
+  threat-intel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pytest
+      - run: PYTHONPATH=services pytest -q tests/test_ioc_store.py
