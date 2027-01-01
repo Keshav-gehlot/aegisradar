@@ -43,7 +43,7 @@ main{min-width:0;padding:28px clamp(18px,3.2vw,46px) 46px}.topbar{display:flex;a
 <section class="view active" id="view-overview">
   <div class="grid">
     <article class="card"><div class="card-head"><span>Proxy events stored</span><span class="accent">01</span></div><div class="card-value" id="metric-events">—</div><div class="card-foot">Persisted evidence records</div></article>
-    <article class="card"><div class="card-head"><span>API availability</span><span class="accent">02</span></div><div class="card-value" id="metric-api">Unknown</div><div class="card-foot">Local FastAPI service</div></article>
+    <article class="card"><div class="card-head"><span>Evidence integrity</span><span class="accent">02</span></div><div class="card-value" id="metric-integrity">Locked</div><div class="card-foot">Verifiable hash-chain status</div></article>
     <article class="card"><div class="card-head"><span>Latest HTTP status</span><span class="accent">03</span></div><div class="card-value" id="metric-status">—</div><div class="card-foot">From most recent stored event</div></article>
     <article class="card"><div class="card-head"><span>Evidence freshness</span><span class="accent">04</span></div><div class="card-value" id="metric-fresh">—</div><div class="card-foot">Timestamp of latest observed request</div></article>
   </div>
@@ -64,7 +64,7 @@ main{min-width:0;padding:28px clamp(18px,3.2vw,46px) 46px}.topbar{display:flex;a
   const state = { token: "", events: [] };
   const $ = (id) => document.getElementById(id);
   const titles = {overview:"Security overview",evidence:"Evidence explorer",detection:"NIDS detection",agents:"Agent runs",intel:"Threat intelligence",settings:"Local settings"};
-  function setApi(ok, label) { $("api-dot").classList.toggle("ok", ok); $("api-status").textContent = label; $("metric-api").textContent = ok ? "Online" : "Offline"; }
+  function setApi(ok, label) { $("api-dot").classList.toggle("ok", ok); $("api-status").textContent = label; if(!ok) $("metric-integrity").textContent = "Unknown"; }
   function cell(row, value, className) { const td=document.createElement("td"); td.textContent=String(value ?? "—"); if(className) td.className=className; row.appendChild(td); }
   function emptyRow(body, span, message) { const tr=document.createElement("tr"); const td=document.createElement("td"); td.colSpan=span; td.className="empty"; td.textContent=message; tr.appendChild(td); body.replaceChildren(tr); }
   function renderRows() {
@@ -86,10 +86,16 @@ main{min-width:0;padding:28px clamp(18px,3.2vw,46px) 46px}.topbar{display:flex;a
       const health=await fetch("/healthz",{cache:"no-store"});
       if(!health.ok) throw new Error("API health endpoint returned "+health.status);
       setApi(true,"API online");
-      if(!state.token) return;
+      if(!state.token) { $("metric-integrity").textContent = "Locked"; return; }
       const response=await fetch("/api/v1/proxy-events?limit=200",{headers:{"X-Aegis-API-Key":state.token},cache:"no-store"});
       if(!response.ok) throw new Error(response.status===401?"Invalid API token":"Evidence request failed ("+response.status+")");
-      const payload=await response.json(); state.events=payload.items||[]; renderRows(); $("connection-error").textContent="";
+      const payload=await response.json(); state.events=payload.items||[]; renderRows();
+      const integrityResponse=await fetch("/api/v1/integrity",{headers:{"X-Aegis-API-Key":state.token},cache:"no-store"});
+      if(!integrityResponse.ok) throw new Error("Integrity verification failed ("+integrityResponse.status+")");
+      const integrity=await integrityResponse.json();
+      $("metric-integrity").textContent=integrity.valid?"Valid":"Invalid";
+      $("metric-integrity").style.color=integrity.valid?"var(--green)":"var(--red)";
+      $("connection-error").textContent=integrity.valid?"":"Evidence chain integrity check failed.";
     } catch(e) { setApi(false,"API unavailable"); if(state.token) $("connection-error").textContent=e.message; }
   }
   function connect() { state.token=$("api-token").value.trim(); if(state.token.length<32){$("connection-error").textContent="Enter the local API token (minimum 32 characters).";return;} refresh(); }
