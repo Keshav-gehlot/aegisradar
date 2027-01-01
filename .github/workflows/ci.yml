@@ -81,3 +81,36 @@ jobs:
           Path("/tmp/aegis-dashboard.js").write_text(scripts[0], encoding="utf-8")
           PY
       - run: node --check /tmp/aegis-dashboard.js
+
+  api-container-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API image
+        run: docker build -t aegisradar-api:ci services/api
+      - name: Start container and verify readiness
+        shell: bash
+        run: |
+          set -euo pipefail
+          token="$(openssl rand -hex 32)"
+          docker run -d --name aegisradar-api-ci \
+            -p 127.0.0.1:8000:8000 \
+            -e AEGIS_API_TOKEN="$token" \
+            -e AEGIS_DB_PATH=/tmp/aegis.db \
+            aegisradar-api:ci
+          cleanup() { docker logs aegisradar-api-ci || true; docker rm -f aegisradar-api-ci >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8000/readyz >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          test "$ready" -eq 1
+          curl --fail --silent http://127.0.0.1:8000/ >/tmp/aegis-dashboard.html
+          grep -q "AEGISRADAR" /tmp/aegis-dashboard.html
+          curl --fail --silent -H "X-Aegis-API-Key: $token" \
+            http://127.0.0.1:8000/api/v1/summary >/tmp/aegis-summary.json
+          python -c "import json; d=json.load(open('/tmp/aegis-summary.json')); assert d['proxy_events_total']==0 and d['flow_events_total']==0"
