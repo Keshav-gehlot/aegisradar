@@ -87,6 +87,17 @@ $Flow = @{
 }
 $FlowResult = Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/flows' -Method Post -Headers $ApiHeaders -ContentType 'application/json' -Body ($Flow | ConvertTo-Json -Depth 5 -Compress)
 
+$Detection = @{
+  flow_id = $FlowId
+  model_artifact_sha256 = ('b' * 64)
+  predicted_label = '1'
+  class_scores = @{ '0' = 0.25; '1' = 0.75 }
+  score_semantics = 'uncalibrated_random_forest_probability'
+  review_status = 'model_output_requires_analyst_review'
+  scored_at = $Now.ToString('o')
+}
+$DetectionResult = Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/detections' -Method Post -Headers $ApiHeaders -ContentType 'application/json' -Body ($Detection | ConvertTo-Json -Depth 5 -Compress)
+
 $Ioc = @{
   indicator_type = 'ipv4'
   value = '203.0.113.77'
@@ -101,14 +112,31 @@ $Matches = Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/ioc-matches?limit=200
 $Match = $Matches.items | Where-Object { $_.flow_id -eq $FlowId -and $_.verdict -eq 'unverified_match' } | Select-Object -First 1
 if (-not $Match) { throw 'Expected flow-to-IOC unverified match was not returned.' }
 
+$AgentPlan = @{
+  target = 'http://juice-shop:3000/'
+  action = 'health_check'
+  purpose = 'Verify the isolated local lab target health without active scanning.'
+  requested_by = 'AegisRadar-Verification'
+}
+$PlanResult = Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/agent/plans' -Method Post -Headers $ApiHeaders -ContentType 'application/json' -Body ($AgentPlan | ConvertTo-Json -Depth 5 -Compress)
+if (-not $PlanResult.allowed -or $PlanResult.state -ne 'awaiting_approval' -or $PlanResult.execution_enabled) {
+  throw 'Agent plan policy or no-execution boundary failed.'
+}
+$Approval = Invoke-RestMethod "http://127.0.0.1:8000/api/v1/agent/plans/$($PlanResult.plan_id)/approve" -Method Post -Headers $ApiHeaders -ContentType 'application/json' -Body (@{ approved_by = 'AegisRadar-Verification-Reviewer' } | ConvertTo-Json -Compress)
+if ($Approval.state -ne 'approved_no_execution' -or $Approval.execution_enabled) {
+  throw 'Agent approval unexpectedly enabled execution.'
+}
+
 $Integrity = Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/integrity' -Headers $ApiHeaders
 $IocIntegrity = Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/iocs/integrity' -Headers $ApiHeaders
-if (-not $Integrity.valid -or -not $IocIntegrity.valid) {
-  throw 'Evidence or IOC integrity verification failed.'
+$DetectionIntegrity = Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/detections/integrity' -Headers $ApiHeaders
+$AgentIntegrity = Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/agent/plans/integrity' -Headers $ApiHeaders
+if (-not $Integrity.valid -or -not $IocIntegrity.valid -or -not $DetectionIntegrity.valid -or -not $AgentIntegrity.valid) {
+  throw 'One or more evidence/IOC/detection/agent integrity checks failed.'
 }
 $Dashboard = Invoke-WebRequest 'http://127.0.0.1:8000/' -UseBasicParsing -TimeoutSec 5
-if ($Dashboard.Content -notmatch 'Threat intelligence' -or $Dashboard.Content -notmatch 'Local IOC records') {
-  throw 'SOC dashboard did not serve the expected IOC workspace.'
+if ($Dashboard.Content -notmatch 'Threat intelligence' -or $Dashboard.Content -notmatch 'Local IOC records' -or $Dashboard.Content -notmatch 'Offline NIDS predictions' -or $Dashboard.Content -notmatch 'Agent proposal ledger') {
+  throw 'SOC dashboard did not serve all expected workspaces.'
 }
 
 Write-Host 'AEGISRADAR LOCAL INTEGRATION VERIFICATION PASSED' -ForegroundColor Green
@@ -116,8 +144,12 @@ Write-Host "Proxy trace ID: $($Found.trace_id)"
 Write-Host "Flow ID: $FlowId"
 Write-Host "IOC indicator ID: $($IocResult.indicator_id)"
 Write-Host "IOC match verdict: $($Match.verdict) (intentionally unverified)"
+Write-Host "NIDS detection ID: $($DetectionResult.detection_id) (analyst review required)"
+Write-Host "Agent plan state: $($Approval.state) (no execution)"
 Write-Host "Evidence records checked: $($Integrity.records_checked)"
 Write-Host "IOC records checked: $($IocIntegrity.records_checked)"
+Write-Host "Detection records checked: $($DetectionIntegrity.records_checked)"
+Write-Host "Agent audit records checked: $($AgentIntegrity.records_checked)"
 if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {
   nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
 } else {
