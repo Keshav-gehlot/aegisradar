@@ -5,8 +5,11 @@ from urllib.parse import urlsplit
 
 @dataclass(frozen=True)
 class Policy:
-    allowed_hosts:tuple[str,...]=("juice-shop","127.0.0.1","localhost")
-    allowed_ports:tuple[int,...]=(3000,8080)
+    target_ports:tuple[tuple[str,int],...]=(
+        ("juice-shop",3000),
+        ("localhost",8080),
+        ("127.0.0.1",8080),
+    )
     max_actions_per_run:int=20
     max_requests_per_minute:int=30
 
@@ -30,10 +33,11 @@ def _parse_target(target:str)->tuple[str|None,int|None,bool]:
 
 def authorize_target(target:str,policy:Policy=Policy())->bool:
     host,port,valid=_parse_target(target)
-    if not valid or host not in policy.allowed_hosts:
+    if not valid or host is None or port is None:
         return False
-    # Explicit ports avoid implicit HTTP defaults and make the lab boundary auditable.
-    return port is not None and port in policy.allowed_ports
+    # Exact host/port pairs prevent accidentally opening proxy or target ports
+    # on every allowlisted host.
+    return (host, port) in policy.target_ports
 
 def authorize_action(target:str,action:str,count:int,policy:Policy=Policy(),
                      requests_last_minute:int=0)->tuple[bool,str]:
