@@ -274,7 +274,7 @@ async def api_hardening(request, call_next):
             oversized = True
         if oversized:
             response = JSONResponse(
-                {"detail": "Request body exceeds the 1 MiB local API limit."},
+                {"detail": "Declared Content-Length exceeds the 1 MiB local API limit."},
                 status_code=413,
             )
         else:
