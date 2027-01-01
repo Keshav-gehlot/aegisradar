@@ -83,13 +83,13 @@ python scripts/import-detections.py artifacts\mlp-predictions.json --dry-run
 
 Use the dashboard for manual IOC entry and policy-gated agent proposals. Imported model outputs remain uncalibrated and analyst-review-only. The agent approval endpoint records a decision but does not execute the requested action.
 
-Verify RTX 2060 / PyTorch CUDA after installing the CUDA-enabled PyTorch build selected from the official Windows installer selector:
+For the complete workflow—including loading the local API token, ingesting authorized PCAP files, training and scoring both models, importing IOC/prediction data and running workstation verification—see `docs/LOCAL-OPERATIONS.md` and `docs/GPU-SETUP.md`.
+
+Verify RTX 2060 / PyTorch CUDA after installing a supported CUDA-enabled PyTorch build:
 
 ```powershell
-.\\scripts\\verify-gpu.ps1 -RequireCuda
+.\scripts\verify-gpu.ps1 -RequireCuda
 ```
-
-See `docs/GPU-SETUP.md` before installing GPU dependencies.
 
 ## Security boundary
 
@@ -107,6 +107,6 @@ See `docs/` for the audit, architecture decisions, execution schedule, and verif
 - The read-only SOC dashboard is served at `http://127.0.0.1:8000/` after the API starts. Paste the local API token from `.env`; the page keeps it in memory only.
 - Synthetic proxy-event replay is available through `scripts/replay-events.py`. It is loopback-only and the included JSONL fixture is explicitly synthetic.
 - The scikit-learn Random Forest is the CPU benchmark; the PyTorch MLP can use the RTX 2060 CUDA runtime. Both save the dataset checksum, support capture-grouped holdout and emit analyst-review-only scores. Synthetic fixture data is for pipeline mechanics only; no real dataset metrics are claimed.
-- The agent policy module is a deterministic guardrail only. It does not launch scans or execute arbitrary commands.
+- The agent policy module is a deterministic guardrail and proposal ledger only. It does not launch scans or execute arbitrary commands.
 
 The dashboard displays imported network flows, NIDS scores, local IOC records/matches and agent proposals. Imported NIDS scores remain uncalibrated and analyst-review-only. Agent proposals and human approval/rejection are recorded in a tamper-evident local ledger; approvals do not execute actions.
