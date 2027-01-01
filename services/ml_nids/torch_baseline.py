@@ -195,7 +195,11 @@ def train_and_save(
     device_metadata: dict[str, Any] = {
         "torch_version": str(torch.__version__),
         "cuda_runtime": torch.version.cuda,
-        **device_metadata,
+        "device": str(device),
+        "device_name": (
+            torch.cuda.get_device_name(device)
+            if device.type == "cuda" else "CPU"
+        ),
     }
     if device.type == "cuda":
         properties = torch.cuda.get_device_properties(device)
@@ -212,11 +216,7 @@ def train_and_save(
         "model": "PyTorch FlowMLP",
         "model_artifact": model_path.name,
         "model_artifact_sha256": model_sha256,
-        "device": str(device),
-        "device_name": (
-            torch.cuda.get_device_name(device)
-            if device.type == "cuda" else "CPU"
-        ),
+        **device_metadata,
         "epochs": epochs,
         "batch_size": batch_size,
         "learning_rate": learning_rate,
