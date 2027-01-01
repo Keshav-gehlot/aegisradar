@@ -130,7 +130,7 @@ jobs:
         shell: pwsh
         run: |
           $env:PYTHONPATH = "services/api;services"
-          python -m pytest -q tests/test_api.py tests/test_agent_policy.py tests/test_correlation.py tests/test_detection_import.py tests/test_ioc_import.py tests/test_ioc_store.py tests/test_replay.py
+          python -m pytest -q tests/test_api.py tests/test_agent_policy.py tests/test_correlation.py tests/test_detection_import.py tests/test_ioc_import.py tests/test_ioc_store.py tests/test_replay.py tests/test_gpu_probe.py
       - name: Parse all Windows verification scripts
         shell: pwsh
         run: |
