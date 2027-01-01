@@ -1,0 +1,75 @@
+name: aegisradar
+services:
+  juice-shop:
+    image: bkimminich/juice-shop:v20.0.0
+    restart: unless-stopped
+    expose: ["3000"]
+    networks: [cyberrange]
+    init: true
+    pids_limit: 256
+    mem_limit: 768m
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+  nginx-proxy:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    depends_on:
+      juice-shop: {condition: service_healthy}
+    ports: ["127.0.0.1:8080:80"]
+    networks: [cyberrange]
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - proxy-logs:/var/log/aegis
+    init: true
+    pids_limit: 128
+    mem_limit: 256m
+    security_opt: ["no-new-privileges:true"]
+  api:
+    build: {context: ./services/api}
+    restart: unless-stopped
+    environment:
+      AEGIS_API_TOKEN: ${AEGIS_API_TOKEN:?Set AEGIS_API_TOKEN in .env}
+      AEGIS_DB_PATH: /data/aegis.db
+    ports: ["127.0.0.1:8000:8000"]
+    networks: [control]
+    volumes: [api-data:/data]
+    init: true
+    pids_limit: 128
+    mem_limit: 256m
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+  log-collector:
+    build: {context: ./services/log_collector}
+    restart: unless-stopped
+    depends_on:
+      api: {condition: service_healthy}
+      nginx-proxy: {condition: service_started}
+    environment:
+      AEGIS_API_URL: http://api:8000
+      AEGIS_API_TOKEN: ${AEGIS_API_TOKEN:?Set AEGIS_API_TOKEN in .env}
+      AEGIS_LOG_PATH: /var/log/aegis/access.jsonl
+      AEGIS_OFFSET_PATH: /state/collector.offset
+    networks: [control]
+    volumes:
+      - proxy-logs:/var/log/aegis:ro
+      - collector-state:/state
+    init: true
+    pids_limit: 64
+    mem_limit: 128m
+    security_opt: ["no-new-privileges:true"]
+networks:
+  cyberrange: {driver: bridge, internal: true}
+  control: {driver: bridge, internal: true}
+volumes:
+  proxy-logs:
+  api-data:
+  collector-state:
