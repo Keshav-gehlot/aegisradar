@@ -48,7 +48,7 @@ The API accepts narrowly scoped proposals for the local Juice Shop/proxy and a f
 
 ## API hardening
 
-The API requires a configured random key for protected routes, rejects oversized request bodies above 1 MiB, emits baseline browser security headers, and exposes a readiness probe that verifies the required SQLite tables. CORS is not enabled. The dashboard uses a same-origin API.
+The API requires a configured random key for protected routes, rejects requests declaring a Content-Length above 1 MiB, emits baseline browser security headers, and exposes a readiness probe that verifies the required SQLite tables. Nginx also applies an explicit 1 MiB client body limit to reverse-proxied traffic. CORS is not enabled. The dashboard uses a same-origin API.
 
 ## Development and verification
 
