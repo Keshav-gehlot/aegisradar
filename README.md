@@ -54,3 +54,13 @@ This is a localhost research lab. Do not expose it to public networks or test sy
 An Nginx request ID identifies an HTTP request, not a TCP flow. Persistent connections and HTTP/2 require explicit request-to-flow mapping. A target challenge-state change alone does not prove that a particular request caused it; target-side instrumentation carrying the trusted request ID is a prerequisite for confirmed purple-team adjudication.
 
 See `docs/` for the audit, architecture decisions, execution schedule, and verification status.
+
+
+## Additional development components
+
+- The read-only SOC dashboard is served at `http://127.0.0.1:8000/` after the API starts. Paste the local API token from `.env`; the page keeps it in memory only.
+- Synthetic proxy-event replay is available through `scripts/replay-events.py`. It is loopback-only and the included JSONL fixture is explicitly synthetic.
+- A CPU Random Forest flow-classification baseline is in `services/ml_nids/`. It is a research scaffold; no real dataset metrics are claimed.
+- The agent policy module is a deterministic guardrail only. It does not launch scans or execute arbitrary commands.
+
+The dashboard's NIDS, agent-run and threat-intelligence workspaces are intentionally marked as not integrated until their data contracts and independent tests exist.
