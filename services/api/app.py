@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, status
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from ioc_api import initialize_ioc_table, router as ioc_router
 from agent_api import initialize_agent_tables, router as agent_router
@@ -262,6 +262,37 @@ app = FastAPI(
 app.include_router(ioc_router)
 app.include_router(agent_router)
 app.include_router(detection_router)
+
+
+@app.middleware("http")
+async def api_hardening(request, call_next):
+    content_length = request.headers.get("content-length")
+    if content_length:
+        try:
+            oversized = int(content_length) > 1_048_576
+        except ValueError:
+            oversized = True
+        if oversized:
+            response = JSONResponse(
+                {"detail": "Request body exceeds the 1 MiB local API limit."},
+                status_code=413,
+            )
+        else:
+            response = await call_next(request)
+    else:
+        response = await call_next(request)
+
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; "
+        "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+        "base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    )
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 def require_api_key(
