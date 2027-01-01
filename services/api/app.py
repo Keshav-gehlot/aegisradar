@@ -288,8 +288,13 @@ def healthz() -> dict[str, str]:
 def readyz() -> dict[str, str]:
     try:
         with closing(get_connection()) as conn:
+            # Verify every table required by the current service modules exists.
             conn.execute("SELECT 1")
-            conn.execute("SELECT 1 FROM ioc_indicators LIMIT 1")
+            for table in (
+                "proxy_events", "flow_events", "ioc_indicators",
+                "agent_plans", "agent_plan_events", "model_detections",
+            ):
+                conn.execute(f"SELECT 1 FROM {table} LIMIT 1")
     except sqlite3.Error as exc:
         raise HTTPException(status_code=503, detail="Evidence database is not ready") from exc
     return {"status": "ready", "database": "ok"}
