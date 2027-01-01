@@ -278,6 +278,17 @@ def healthz() -> dict[str, str]:
     return {"status": "ok", "service": "aegisradar-api"}
 
 
+@app.get("/readyz")
+def readyz() -> dict[str, str]:
+    try:
+        with closing(get_connection()) as conn:
+            conn.execute("SELECT 1")
+            conn.execute("SELECT 1 FROM ioc_indicators LIMIT 1")
+    except sqlite3.Error as exc:
+        raise HTTPException(status_code=503, detail="Evidence database is not ready") from exc
+    return {"status": "ready", "database": "ok"}
+
+
 @app.post("/api/v1/proxy-events", response_model=IngestResponse,
           dependencies=[Depends(require_api_key)])
 def ingest_proxy_event(event: ProxyEvent) -> IngestResponse:
