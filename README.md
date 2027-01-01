@@ -84,4 +84,4 @@ See `docs/` for the audit, architecture decisions, execution schedule, and verif
 - A CPU Random Forest flow-classification baseline is in `services/ml_nids/`. It is a research scaffold; no real dataset metrics are claimed.
 - The agent policy module is a deterministic guardrail only. It does not launch scans or execute arbitrary commands.
 
-The dashboard displays imported network flows and local IOC records/matches. Model classifications remain unavailable until a model is trained on labelled, provenance-tracked data. Agent execution remains policy-only; no autonomous actions are enabled.
+The dashboard displays imported network flows and local IOC records/matches. Model classifications remain unavailable until a model is trained on labelled, provenance-tracked data. Agent proposals and human approval/rejection are recorded in a tamper-evident local ledger; approvals do not execute actions.
