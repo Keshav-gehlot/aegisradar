@@ -60,8 +60,8 @@ def evaluate_target(value:str):
         expected=ALLOWED_TARGETS.get(host)
         if expected is None:
             return None,False
-        port=parsed.port if parsed.port is not None else expected
-        if port!=expected:
+        port=parsed.port
+        if port is None or port!=expected:
             return None,False
         return f"http://{host}:{port}",True
     except ValueError:
