@@ -10,7 +10,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Query, status\nfrom fastapi.responses import FileResponse
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, status
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 DB_PATH = Path(os.getenv("AEGIS_DB_PATH", "./aegis.db"))
@@ -111,6 +112,11 @@ def require_api_key(
         )
     if supplied_key is None or not hmac.compare_digest(supplied_key, API_TOKEN):
         raise HTTPException(status_code=401, detail="Invalid or missing API key")
+
+
+@app.get("/", include_in_schema=False)
+def dashboard() -> FileResponse:
+    return FileResponse(Path(__file__).with_name("dashboard.html"))
 
 
 @app.get("/healthz")

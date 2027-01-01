@@ -34,6 +34,12 @@ class ApiTests(unittest.TestCase):
             "user_agent": "unit-test",
         }
 
+    def test_dashboard_served(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("AEGISRADAR", response.text)
+        self.assertIn("Evidence explorer", response.text)
+
     def test_health(self):
         self.assertEqual(self.client.get("/healthz").status_code, 200)
 
