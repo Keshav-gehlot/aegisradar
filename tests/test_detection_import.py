@@ -25,7 +25,15 @@ class DetectionImporterTests(unittest.TestCase):
             rows,digest=module.load_prediction_file(path)
             self.assertEqual(len(rows),1); self.assertEqual(digest,"a"*64)
         finally: tmp.cleanup()
-    def test_model_hash_mismatch_rejected(self):
+    def test_pytorch_mlp_score_semantics_allowed(self):
+        row=self.record()
+        row["score_semantics"]="uncalibrated_pytorch_mlp_probability"
+        tmp,path=self.file({"model_artifact_sha256":"a"*64,"predictions":[row]})
+        try:
+            rows,_=module.load_prediction_file(path)
+            self.assertEqual(rows[0]["score_semantics"],"uncalibrated_pytorch_mlp_probability")
+        finally: tmp.cleanup()
+\n    def test_model_hash_mismatch_rejected(self):
         row=self.record(); row["model_artifact_sha256"]="b"*64
         tmp,path=self.file({"model_artifact_sha256":"a"*64,"predictions":[row]})
         try:

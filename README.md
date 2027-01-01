@@ -14,7 +14,7 @@ This first vertical slice contains:
 - A Windows PowerShell verification script.
 - An authenticated six-workspace SOC dashboard for proxy evidence, offline network flows, NIDS scores, agent proposals and local IOC records.
 - Separate hash-chain integrity checks for proxy events, PCAP-derived flow records, IOC records, agent decisions and imported NIDS outputs.
-- CPU Random Forest training/evaluation with capture/session-grouped holdout, offline scoring and analyst-review-only prediction ingestion.
+- CPU Random Forest and PyTorch MLP training/evaluation with capture/session-grouped holdout, offline scoring and analyst-review-only prediction ingestion.
 - An offline PCAP/PCAPNG flow extractor and loopback-only ingestion client.
 - Local IOC parsing/import, expiry-aware IP matching and explicit unverified provenance.
 - Policy-gated agent proposals with a human review ledger; approvals never execute actions.

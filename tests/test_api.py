@@ -219,6 +219,13 @@ class ApiTests(unittest.TestCase):
         self.assertTrue(second.json()["duplicate"])
         self.assertEqual(conflict.status_code, 409)
 
+    def test_detection_accepts_pytorch_mlp_score_semantics(self):
+        self.client.post("/api/v1/flows", json=self.flow(), headers=self.headers)
+        payload = self.detection()
+        payload["score_semantics"] = "uncalibrated_pytorch_mlp_probability"
+        response = self.client.post("/api/v1/detections", json=payload, headers=self.headers)
+        self.assertEqual(response.status_code, 200)
+
     def test_detection_score_validation(self):
         payload = self.detection()
         payload["class_scores"] = {"0": 0.9, "1": 0.9}
