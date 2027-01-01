@@ -54,7 +54,17 @@ main{min-width:0;padding:28px clamp(18px,3.2vw,46px) 46px}.topbar{display:flex;a
   <div class="section-title"><div><h2>Evidence explorer</h2><p>Authenticated, read-only view of persisted proxy telemetry.</p></div><input class="search" id="event-search" placeholder="Filter trace, path, client…" aria-label="Filter events"></div>
   <div class="panel"><div class="panel-top"><strong>Stored proxy events</strong><span id="evidence-count">0 records</span></div><div class="table-wrap"><table><thead><tr><th>Trace ID</th><th>Observed at</th><th>Method</th><th>Path</th><th>Status</th><th>Bytes</th><th>Client IP</th></tr></thead><tbody id="evidence-rows"><tr><td colspan="7" class="empty">No evidence loaded.</td></tr></tbody></table></div></div>
 </section>
-<section class="view" id="view-detection"><div class="grid"><article class="card"><div class="card-head"><span>Imported flow records</span></div><div class="card-value" id="nids-flow-count">—</div><div class="card-foot">Offline PCAP / PCAPNG parsing</div></article><article class="card"><div class="card-head"><span>Model status</span></div><div class="card-value">Not loaded</div><div class="card-foot">No inference metrics are being claimed</div></article></div><div class="section-title"><div><h2>Recent network flows</h2><p>Flow features extracted from local capture files and ingested into the evidence API.</p></div></div><div class="panel"><div class="panel-top"><strong>Flow records</strong><span id="flow-count">0 records</span></div><div class="table-wrap"><table><thead><tr><th>Flow ID</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Packets</th><th>Bytes</th><th>Duration</th></tr></thead><tbody id="flow-rows"><tr><td colspan="7" class="empty">No flow records loaded.</td></tr></tbody></table></div></div><div class="notice" style="margin-top:16px"><strong>Detection model not loaded.</strong>The CPU Random Forest baseline is available as a separate training utility. Train it on labelled, provenance-tracked flows before showing classification results here.</div></section>
+<section class="view" id="view-detection">
+<div class="grid">
+<article class="card"><div class="card-head"><span>Imported flow records</span></div><div class="card-value" id="nids-flow-count">—</div><div class="card-foot">Offline PCAP / PCAPNG parsing</div></article>
+<article class="card"><div class="card-head"><span>Imported model scores</span></div><div class="card-value" id="nids-detection-count">—</div><div class="card-foot">Offline inference outputs stored</div></article>
+</div>
+<div class="section-title"><div><h2>Recent network flows</h2><p>Flow features extracted from local capture files and ingested into the evidence API.</p></div></div>
+<div class="panel"><div class="panel-top"><strong>Flow records</strong><span id="flow-count">0 records</span></div><div class="table-wrap"><table><thead><tr><th>Flow ID</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Packets</th><th>Bytes</th><th>Duration</th></tr></thead><tbody id="flow-rows"><tr><td colspan="7" class="empty">No flow records loaded.</td></tr></tbody></table></div></div>
+<div class="section-title"><div><h2>Model score records</h2><p>Imported predictions are uncalibrated model outputs and require analyst review.</p></div></div>
+<div class="panel"><div class="panel-top"><strong>Offline NIDS predictions</strong><span id="detection-count">0 score records</span></div><div class="table-wrap"><table><thead><tr><th>Flow ID</th><th>Predicted label</th><th>Class scores</th><th>Model artifact</th><th>Review state</th></tr></thead><tbody id="detection-rows"><tr><td colspan="5" class="empty">No model scores imported.</td></tr></tbody></table></div></div>
+<div class="notice" style="margin-top:16px"><strong>Model execution is offline.</strong>Train and score flows with the local NIDS utilities, then import prediction JSON. Raw Random Forest probabilities are not calibrated confidence values and are not threat verdicts.</div>
+</section>
 <section class="view" id="view-agents">
 <div class="notice"><strong>Approval workflow only — no actions are executed.</strong>Proposals are checked against the local Juice Shop / localhost allowlist and three read-only action types. Approval records a human decision; no runner, scanner or shell execution is available.</div>
 <div class="section-title"><div><h2>Propose a scoped action</h2><p>Only the isolated lab endpoints and permitted action labels are accepted.</p></div></div>
@@ -94,7 +104,7 @@ main{min-width:0;padding:28px clamp(18px,3.2vw,46px) 46px}.topbar{display:flex;a
 </main></div>
 <script>
 (() => {
-  const state = { token: "", events: [], flows: [], iocs: [], matches: [], agentPlans: [] };
+  const state = { token: "", events: [], flows: [], detections: [], iocs: [], matches: [], agentPlans: [] };
   const $ = (id) => document.getElementById(id);
   const titles = {overview:"Security overview",evidence:"Evidence explorer",detection:"NIDS detection",agents:"Agent runs",intel:"Threat intelligence",settings:"Local settings"};
   function setApi(ok, label) { $("api-dot").classList.toggle("ok", ok); $("api-status").textContent = label; if(!ok) $("metric-integrity").textContent = "Unknown"; }
@@ -117,6 +127,23 @@ main{min-width:0;padding:28px clamp(18px,3.2vw,46px) 46px}.topbar{display:flex;a
     const flowBody=$("flow-rows");
     if(!state.flows.length) emptyRow(flowBody,7,"No offline flow records ingested yet.");
     else {const flowFrag=document.createDocumentFragment();state.flows.slice(0,100).forEach(f=>{const tr=document.createElement("tr");cell(tr,f.flow_id,"mono");cell(tr,f.src_ip+":"+f.src_port);cell(tr,f.dst_ip+":"+f.dst_port);cell(tr,f.protocol===6?"TCP":f.protocol===17?"UDP":String(f.protocol));cell(tr,f.packets);cell(tr,f.bytes);cell(tr,Number(f.duration_ms).toFixed(1)+" ms");flowFrag.appendChild(tr);});flowBody.replaceChildren(flowFrag);}
+    $("nids-detection-count").textContent=String(state.detections.length);
+    $("detection-count").textContent=state.detections.length+" score records";
+    const detectionBody=$("detection-rows");
+    if(!state.detections.length) emptyRow(detectionBody,5,"No model scores imported.");
+    else {
+      const detectionFrag=document.createDocumentFragment();
+      state.detections.forEach(d=>{
+        const tr=document.createElement("tr");
+        cell(tr,d.flow_id,"mono"); cell(tr,d.predicted_label);
+        const scoreText=Object.entries(d.class_scores||{}).map(([label,score])=>label+": "+Number(score).toFixed(3)).join(" · ");
+        cell(tr,scoreText);
+        cell(tr,String(d.model_artifact_sha256||"").slice(0,12),"mono");
+        cell(tr,d.review_status,"pill warn");
+        detectionFrag.appendChild(tr);
+      });
+      detectionBody.replaceChildren(detectionFrag);
+    }
     $("ioc-total").textContent=String(state.iocs.length);
     $("ioc-match-total").textContent=String(state.matches.length);
     $("ioc-count").textContent=state.iocs.length+" active indicators";
@@ -164,6 +191,9 @@ main{min-width:0;padding:28px clamp(18px,3.2vw,46px) 46px}.topbar{display:flex;a
       const flowsResponse=await fetch("/api/v1/flows?limit=100",{headers:{"X-Aegis-API-Key":state.token},cache:"no-store"});
       if(!flowsResponse.ok) throw new Error("Flow request failed ("+flowsResponse.status+")");
       const flowPayload=await flowsResponse.json(); state.flows=flowPayload.items||[];
+      const detectionsResponse=await fetch("/api/v1/detections?limit=100",{headers:{"X-Aegis-API-Key":state.token},cache:"no-store"});
+      if(!detectionsResponse.ok) throw new Error("Detection request failed ("+detectionsResponse.status+")");
+      const detectionPayload=await detectionsResponse.json(); state.detections=detectionPayload.items||[];
       const iocResponse=await fetch("/api/v1/iocs?limit=200&active_only=true",{headers:{"X-Aegis-API-Key":state.token},cache:"no-store"});
       if(!iocResponse.ok) throw new Error("IOC request failed ("+iocResponse.status+")");
       const iocPayload=await iocResponse.json(); state.iocs=iocPayload.items||[];
@@ -183,7 +213,10 @@ main{min-width:0;padding:28px clamp(18px,3.2vw,46px) 46px}.topbar{display:flex;a
       const agentIntegrityResponse=await fetch("/api/v1/agent/plans/integrity",{headers:{"X-Aegis-API-Key":state.token},cache:"no-store"});
       if(!agentIntegrityResponse.ok) throw new Error("Agent audit integrity failed ("+agentIntegrityResponse.status+")");
       const agentIntegrity=await agentIntegrityResponse.json();
-      integrity.valid=Boolean(integrity.valid && iocIntegrity.valid && agentIntegrity.valid);
+      const detectionIntegrityResponse=await fetch("/api/v1/detections/integrity",{headers:{"X-Aegis-API-Key":state.token},cache:"no-store"});
+      if(!detectionIntegrityResponse.ok) throw new Error("Detection integrity failed ("+detectionIntegrityResponse.status+")");
+      const detectionIntegrity=await detectionIntegrityResponse.json();
+      integrity.valid=Boolean(integrity.valid && iocIntegrity.valid && agentIntegrity.valid && detectionIntegrity.valid);
       $("metric-integrity").textContent=integrity.valid?"Valid":"Invalid";
       $("metric-integrity").style.color=integrity.valid?"var(--green)":"var(--red)";
       $("connection-error").textContent=integrity.valid?"":"Evidence chain integrity check failed.";
