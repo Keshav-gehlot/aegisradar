@@ -1,6 +1,6 @@
 import unittest
 
-from services.correlation.engine import GroundTruthObservation, correlate_trace
+from correlation.engine import GroundTruthObservation, correlate_trace
 
 
 TRACE = "1234567890abcdef1234567890abcdef"

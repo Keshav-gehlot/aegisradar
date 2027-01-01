@@ -1,6 +1,6 @@
 import unittest
 
-from services.agent_orchestrator.policy import Policy, authorize_action, authorize_target
+from agent_orchestrator.policy import Policy, authorize_action, authorize_target
 
 
 class AgentPolicyTests(unittest.TestCase):
