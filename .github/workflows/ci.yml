@@ -39,7 +39,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -r services/ml_nids/requirements.txt
       - run: python -m pip install pytest
-      - run: PYTHONPATH=services pytest -q tests/test_ml_baseline.py
+      - run: PYTHONPATH=services pytest -q tests/test_ml_baseline.py tests/test_ml_score.py
 
   pcap-flow:
     runs-on: ubuntu-latest
