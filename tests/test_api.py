@@ -1,6 +1,7 @@
 import os
 import tempfile
 import unittest
+import sqlite3
 from datetime import datetime, timezone
 
 tmp = tempfile.TemporaryDirectory()
@@ -15,6 +16,14 @@ class ApiTests(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(app)
         self.client.__enter__()
+        # Each test starts from an empty local database so record ordering and
+        # unique IDs cannot leak from an earlier test method.
+        with sqlite3.connect(os.environ["AEGIS_DB_PATH"]) as conn:
+            for table in (
+                "proxy_events", "flow_events", "ioc_indicators",
+                "agent_plans", "agent_plan_events", "model_detections",
+            ):
+                conn.execute(f"DELETE FROM {table}")
         self.headers = {"X-Aegis-API-Key": os.environ["AEGIS_API_TOKEN"]}
 
     def tearDown(self):
