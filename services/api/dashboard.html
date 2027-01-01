@@ -62,7 +62,7 @@ main{min-width:0;padding:28px clamp(18px,3.2vw,46px) 46px}.topbar{display:flex;a
 <div class="section-title"><div><h2>Recent network flows</h2><p>Flow features extracted from local capture files and ingested into the evidence API.</p></div></div>
 <div class="panel"><div class="panel-top"><strong>Flow records</strong><span id="flow-count">0 records</span></div><div class="table-wrap"><table><thead><tr><th>Flow ID</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Packets</th><th>Bytes</th><th>Duration</th></tr></thead><tbody id="flow-rows"><tr><td colspan="7" class="empty">No flow records loaded.</td></tr></tbody></table></div></div>
 <div class="section-title"><div><h2>Model score records</h2><p>Imported predictions are uncalibrated model outputs and require analyst review.</p></div></div>
-<div class="panel"><div class="panel-top"><strong>Offline NIDS predictions</strong><span id="detection-count">0 score records</span></div><div class="table-wrap"><table><thead><tr><th>Flow ID</th><th>Predicted label</th><th>Class scores</th><th>Model artifact</th><th>Review state</th></tr></thead><tbody id="detection-rows"><tr><td colspan="5" class="empty">No model scores imported.</td></tr></tbody></table></div></div>
+<div class="panel"><div class="panel-top"><strong>Offline NIDS predictions</strong><span id="detection-count">0 score records</span></div><div class="table-wrap"><table><thead><tr><th>Flow ID</th><th>Predicted label</th><th>Class scores</th><th>Score semantics</th><th>Model artifact</th><th>Review state</th></tr></thead><tbody id="detection-rows"><tr><td colspan="6" class="empty">No model scores imported.</td></tr></tbody></table></div></div>
 <div class="notice" style="margin-top:16px"><strong>Model execution is offline.</strong>Train and score flows with the local NIDS utilities, then import prediction JSON. Raw Random Forest probabilities are not calibrated confidence values and are not threat verdicts.</div>
 </section>
 <section class="view" id="view-agents">
@@ -130,7 +130,7 @@ main{min-width:0;padding:28px clamp(18px,3.2vw,46px) 46px}.topbar{display:flex;a
     $("nids-detection-count").textContent=String(state.detections.length);
     $("detection-count").textContent=state.detections.length+" score records";
     const detectionBody=$("detection-rows");
-    if(!state.detections.length) emptyRow(detectionBody,5,"No model scores imported.");
+    if(!state.detections.length) emptyRow(detectionBody,6,"No model scores imported.");
     else {
       const detectionFrag=document.createDocumentFragment();
       state.detections.forEach(d=>{
@@ -138,6 +138,7 @@ main{min-width:0;padding:28px clamp(18px,3.2vw,46px) 46px}.topbar{display:flex;a
         cell(tr,d.flow_id,"mono"); cell(tr,d.predicted_label);
         const scoreText=Object.entries(d.class_scores||{}).map(([label,score])=>label+": "+Number(score).toFixed(3)).join(" · ");
         cell(tr,scoreText);
+        cell(tr,d.score_semantics||"unknown");
         cell(tr,String(d.model_artifact_sha256||"").slice(0,12),"mono");
         cell(tr,d.review_status,"pill warn");
         detectionFrag.appendChild(tr);
