@@ -14,7 +14,8 @@ from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, status
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator\nfrom ioc_api import initialize_ioc_table, router as ioc_router
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from ioc_api import initialize_ioc_table, router as ioc_router
 
 DB_PATH = Path(os.getenv("AEGIS_DB_PATH", "./aegis.db"))
 API_TOKEN = os.getenv("AEGIS_API_TOKEN", "")
@@ -244,6 +245,7 @@ def initialize_database() -> None:
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     initialize_database()
+    initialize_ioc_table()
     yield
 
 
@@ -252,6 +254,8 @@ app = FastAPI(
     description="Local-only evidence and offline flow intake API for the AegisRadar cyber range.",
     lifespan=lifespan,
 )
+
+app.include_router(ioc_router)
 
 
 def require_api_key(
