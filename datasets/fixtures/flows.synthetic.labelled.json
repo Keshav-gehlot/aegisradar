@@ -1,0 +1,482 @@
+[
+  {
+    "duration_ms": 8,
+    "packets": 2,
+    "bytes": 600,
+    "mean_packet_size": 120,
+    "bytes_per_second": 200,
+    "label": 0,
+    "capture_id": "synthetic-capture-01",
+    "sample_id": "synthetic-01-1"
+  },
+  {
+    "duration_ms": 8.3,
+    "packets": 3,
+    "bytes": 640,
+    "mean_packet_size": 124,
+    "bytes_per_second": 209,
+    "label": 0,
+    "capture_id": "synthetic-capture-01",
+    "sample_id": "synthetic-01-2"
+  },
+  {
+    "duration_ms": 186,
+    "packets": 112,
+    "bytes": 214000,
+    "mean_packet_size": 950,
+    "bytes_per_second": 13800,
+    "label": 1,
+    "capture_id": "synthetic-capture-01",
+    "sample_id": "synthetic-01-3"
+  },
+  {
+    "duration_ms": 189,
+    "packets": 123,
+    "bytes": 231000,
+    "mean_packet_size": 975,
+    "bytes_per_second": 14700,
+    "label": 1,
+    "capture_id": "synthetic-capture-01",
+    "sample_id": "synthetic-01-4"
+  },
+  {
+    "duration_ms": 9.4,
+    "packets": 3,
+    "bytes": 685,
+    "mean_packet_size": 128,
+    "bytes_per_second": 212,
+    "label": 0,
+    "capture_id": "synthetic-capture-02",
+    "sample_id": "synthetic-02-1"
+  },
+  {
+    "duration_ms": 9.7,
+    "packets": 4,
+    "bytes": 725,
+    "mean_packet_size": 132,
+    "bytes_per_second": 221,
+    "label": 0,
+    "capture_id": "synthetic-capture-02",
+    "sample_id": "synthetic-02-2"
+  },
+  {
+    "duration_ms": 186,
+    "packets": 117,
+    "bytes": 223000,
+    "mean_packet_size": 1005,
+    "bytes_per_second": 14350,
+    "label": 1,
+    "capture_id": "synthetic-capture-02",
+    "sample_id": "synthetic-02-3"
+  },
+  {
+    "duration_ms": 189,
+    "packets": 128,
+    "bytes": 240000,
+    "mean_packet_size": 1030,
+    "bytes_per_second": 15250,
+    "label": 1,
+    "capture_id": "synthetic-capture-02",
+    "sample_id": "synthetic-02-4"
+  },
+  {
+    "duration_ms": 9.7,
+    "packets": 4,
+    "bytes": 770,
+    "mean_packet_size": 136,
+    "bytes_per_second": 224,
+    "label": 0,
+    "capture_id": "synthetic-capture-03",
+    "sample_id": "synthetic-03-1"
+  },
+  {
+    "duration_ms": 10,
+    "packets": 5,
+    "bytes": 810,
+    "mean_packet_size": 140,
+    "bytes_per_second": 233,
+    "label": 0,
+    "capture_id": "synthetic-capture-03",
+    "sample_id": "synthetic-03-2"
+  },
+  {
+    "duration_ms": 197,
+    "packets": 122,
+    "bytes": 232000,
+    "mean_packet_size": 1060,
+    "bytes_per_second": 14900,
+    "label": 1,
+    "capture_id": "synthetic-capture-03",
+    "sample_id": "synthetic-03-3"
+  },
+  {
+    "duration_ms": 189,
+    "packets": 133,
+    "bytes": 249000,
+    "mean_packet_size": 1085,
+    "bytes_per_second": 15800,
+    "label": 1,
+    "capture_id": "synthetic-capture-03",
+    "sample_id": "synthetic-03-4"
+  },
+  {
+    "duration_ms": 11.1,
+    "packets": 5,
+    "bytes": 855,
+    "mean_packet_size": 144,
+    "bytes_per_second": 236,
+    "label": 0,
+    "capture_id": "synthetic-capture-04",
+    "sample_id": "synthetic-04-1"
+  },
+  {
+    "duration_ms": 10.3,
+    "packets": 6,
+    "bytes": 895,
+    "mean_packet_size": 148,
+    "bytes_per_second": 245,
+    "label": 0,
+    "capture_id": "synthetic-capture-04",
+    "sample_id": "synthetic-04-2"
+  },
+  {
+    "duration_ms": 197,
+    "packets": 127,
+    "bytes": 241000,
+    "mean_packet_size": 1115,
+    "bytes_per_second": 15450,
+    "label": 1,
+    "capture_id": "synthetic-capture-04",
+    "sample_id": "synthetic-04-3"
+  },
+  {
+    "duration_ms": 200,
+    "packets": 138,
+    "bytes": 258000,
+    "mean_packet_size": 1140,
+    "bytes_per_second": 16350,
+    "label": 1,
+    "capture_id": "synthetic-capture-04",
+    "sample_id": "synthetic-04-4"
+  },
+  {
+    "duration_ms": 11.4,
+    "packets": 2,
+    "bytes": 940,
+    "mean_packet_size": 152,
+    "bytes_per_second": 248,
+    "label": 0,
+    "capture_id": "synthetic-capture-05",
+    "sample_id": "synthetic-05-1"
+  },
+  {
+    "duration_ms": 11.7,
+    "packets": 3,
+    "bytes": 980,
+    "mean_packet_size": 156,
+    "bytes_per_second": 257,
+    "label": 0,
+    "capture_id": "synthetic-capture-05",
+    "sample_id": "synthetic-05-2"
+  },
+  {
+    "duration_ms": 197,
+    "packets": 132,
+    "bytes": 250000,
+    "mean_packet_size": 1170,
+    "bytes_per_second": 16000,
+    "label": 1,
+    "capture_id": "synthetic-capture-05",
+    "sample_id": "synthetic-05-3"
+  },
+  {
+    "duration_ms": 200,
+    "packets": 143,
+    "bytes": 267000,
+    "mean_packet_size": 1195,
+    "bytes_per_second": 16900,
+    "label": 1,
+    "capture_id": "synthetic-capture-05",
+    "sample_id": "synthetic-05-4"
+  },
+  {
+    "duration_ms": 11.7,
+    "packets": 3,
+    "bytes": 1025,
+    "mean_packet_size": 160,
+    "bytes_per_second": 260,
+    "label": 0,
+    "capture_id": "synthetic-capture-06",
+    "sample_id": "synthetic-06-1"
+  },
+  {
+    "duration_ms": 12,
+    "packets": 4,
+    "bytes": 1065,
+    "mean_packet_size": 164,
+    "bytes_per_second": 269,
+    "label": 0,
+    "capture_id": "synthetic-capture-06",
+    "sample_id": "synthetic-06-2"
+  },
+  {
+    "duration_ms": 208,
+    "packets": 137,
+    "bytes": 259000,
+    "mean_packet_size": 950,
+    "bytes_per_second": 16550,
+    "label": 1,
+    "capture_id": "synthetic-capture-06",
+    "sample_id": "synthetic-06-3"
+  },
+  {
+    "duration_ms": 200,
+    "packets": 148,
+    "bytes": 276000,
+    "mean_packet_size": 975,
+    "bytes_per_second": 17450,
+    "label": 1,
+    "capture_id": "synthetic-capture-06",
+    "sample_id": "synthetic-06-4"
+  },
+  {
+    "duration_ms": 13.1,
+    "packets": 4,
+    "bytes": 1110,
+    "mean_packet_size": 120,
+    "bytes_per_second": 272,
+    "label": 0,
+    "capture_id": "synthetic-capture-07",
+    "sample_id": "synthetic-07-1"
+  },
+  {
+    "duration_ms": 12.3,
+    "packets": 5,
+    "bytes": 1150,
+    "mean_packet_size": 124,
+    "bytes_per_second": 281,
+    "label": 0,
+    "capture_id": "synthetic-capture-07",
+    "sample_id": "synthetic-07-2"
+  },
+  {
+    "duration_ms": 208,
+    "packets": 142,
+    "bytes": 268000,
+    "mean_packet_size": 1005,
+    "bytes_per_second": 17100,
+    "label": 1,
+    "capture_id": "synthetic-capture-07",
+    "sample_id": "synthetic-07-3"
+  },
+  {
+    "duration_ms": 211,
+    "packets": 153,
+    "bytes": 285000,
+    "mean_packet_size": 1030,
+    "bytes_per_second": 18000,
+    "label": 1,
+    "capture_id": "synthetic-capture-07",
+    "sample_id": "synthetic-07-4"
+  },
+  {
+    "duration_ms": 13.4,
+    "packets": 5,
+    "bytes": 1195,
+    "mean_packet_size": 128,
+    "bytes_per_second": 284,
+    "label": 0,
+    "capture_id": "synthetic-capture-08",
+    "sample_id": "synthetic-08-1"
+  },
+  {
+    "duration_ms": 13.7,
+    "packets": 6,
+    "bytes": 1235,
+    "mean_packet_size": 132,
+    "bytes_per_second": 293,
+    "label": 0,
+    "capture_id": "synthetic-capture-08",
+    "sample_id": "synthetic-08-2"
+  },
+  {
+    "duration_ms": 208,
+    "packets": 147,
+    "bytes": 277000,
+    "mean_packet_size": 1060,
+    "bytes_per_second": 17650,
+    "label": 1,
+    "capture_id": "synthetic-capture-08",
+    "sample_id": "synthetic-08-3"
+  },
+  {
+    "duration_ms": 211,
+    "packets": 158,
+    "bytes": 294000,
+    "mean_packet_size": 1085,
+    "bytes_per_second": 18550,
+    "label": 1,
+    "capture_id": "synthetic-capture-08",
+    "sample_id": "synthetic-08-4"
+  },
+  {
+    "duration_ms": 13.7,
+    "packets": 2,
+    "bytes": 1280,
+    "mean_packet_size": 136,
+    "bytes_per_second": 296,
+    "label": 0,
+    "capture_id": "synthetic-capture-09",
+    "sample_id": "synthetic-09-1"
+  },
+  {
+    "duration_ms": 14,
+    "packets": 3,
+    "bytes": 1320,
+    "mean_packet_size": 140,
+    "bytes_per_second": 305,
+    "label": 0,
+    "capture_id": "synthetic-capture-09",
+    "sample_id": "synthetic-09-2"
+  },
+  {
+    "duration_ms": 219,
+    "packets": 152,
+    "bytes": 286000,
+    "mean_packet_size": 1115,
+    "bytes_per_second": 18200,
+    "label": 1,
+    "capture_id": "synthetic-capture-09",
+    "sample_id": "synthetic-09-3"
+  },
+  {
+    "duration_ms": 222,
+    "packets": 163,
+    "bytes": 303000,
+    "mean_packet_size": 1140,
+    "bytes_per_second": 19100,
+    "label": 1,
+    "capture_id": "synthetic-capture-09",
+    "sample_id": "synthetic-09-4"
+  },
+  {
+    "duration_ms": 15.1,
+    "packets": 3,
+    "bytes": 1365,
+    "mean_packet_size": 144,
+    "bytes_per_second": 308,
+    "label": 0,
+    "capture_id": "synthetic-capture-10",
+    "sample_id": "synthetic-10-1"
+  },
+  {
+    "duration_ms": 14.3,
+    "packets": 4,
+    "bytes": 1405,
+    "mean_packet_size": 148,
+    "bytes_per_second": 317,
+    "label": 0,
+    "capture_id": "synthetic-capture-10",
+    "sample_id": "synthetic-10-2"
+  },
+  {
+    "duration_ms": 219,
+    "packets": 157,
+    "bytes": 295000,
+    "mean_packet_size": 1170,
+    "bytes_per_second": 18750,
+    "label": 1,
+    "capture_id": "synthetic-capture-10",
+    "sample_id": "synthetic-10-3"
+  },
+  {
+    "duration_ms": 222,
+    "packets": 168,
+    "bytes": 312000,
+    "mean_packet_size": 1195,
+    "bytes_per_second": 19650,
+    "label": 1,
+    "capture_id": "synthetic-capture-10",
+    "sample_id": "synthetic-10-4"
+  },
+  {
+    "duration_ms": 15.4,
+    "packets": 4,
+    "bytes": 1450,
+    "mean_packet_size": 152,
+    "bytes_per_second": 320,
+    "label": 0,
+    "capture_id": "synthetic-capture-11",
+    "sample_id": "synthetic-11-1"
+  },
+  {
+    "duration_ms": 15.7,
+    "packets": 5,
+    "bytes": 1490,
+    "mean_packet_size": 156,
+    "bytes_per_second": 329,
+    "label": 0,
+    "capture_id": "synthetic-capture-11",
+    "sample_id": "synthetic-11-2"
+  },
+  {
+    "duration_ms": 230,
+    "packets": 162,
+    "bytes": 304000,
+    "mean_packet_size": 950,
+    "bytes_per_second": 19300,
+    "label": 1,
+    "capture_id": "synthetic-capture-11",
+    "sample_id": "synthetic-11-3"
+  },
+  {
+    "duration_ms": 222,
+    "packets": 173,
+    "bytes": 321000,
+    "mean_packet_size": 975,
+    "bytes_per_second": 20200,
+    "label": 1,
+    "capture_id": "synthetic-capture-11",
+    "sample_id": "synthetic-11-4"
+  },
+  {
+    "duration_ms": 15.7,
+    "packets": 5,
+    "bytes": 1535,
+    "mean_packet_size": 160,
+    "bytes_per_second": 332,
+    "label": 0,
+    "capture_id": "synthetic-capture-12",
+    "sample_id": "synthetic-12-1"
+  },
+  {
+    "duration_ms": 16,
+    "packets": 6,
+    "bytes": 1575,
+    "mean_packet_size": 164,
+    "bytes_per_second": 341,
+    "label": 0,
+    "capture_id": "synthetic-capture-12",
+    "sample_id": "synthetic-12-2"
+  },
+  {
+    "duration_ms": 230,
+    "packets": 167,
+    "bytes": 313000,
+    "mean_packet_size": 1005,
+    "bytes_per_second": 19850,
+    "label": 1,
+    "capture_id": "synthetic-capture-12",
+    "sample_id": "synthetic-12-3"
+  },
+  {
+    "duration_ms": 233,
+    "packets": 178,
+    "bytes": 330000,
+    "mean_packet_size": 1030,
+    "bytes_per_second": 20750,
+    "label": 1,
+    "capture_id": "synthetic-capture-12",
+    "sample_id": "synthetic-12-4"
+  }
+]

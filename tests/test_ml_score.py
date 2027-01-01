@@ -30,6 +30,8 @@ class FlowScoringTests(unittest.TestCase):
         results,digest=score_flows(self.model_path,self.flows_path)
         self.assertEqual(len(results),1)
         self.assertEqual(results[0]["flow_id"],"1"*24)
+        self.assertIsInstance(results[0]["predicted_label"], str)
+        self.assertIn(results[0]["predicted_label"], results[0]["class_scores"])
         self.assertEqual(len(digest),64)
         self.assertEqual(results[0]["score_semantics"],"uncalibrated_random_forest_probability")
         self.assertEqual(results[0]["review_status"],"model_output_requires_analyst_review")

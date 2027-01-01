@@ -49,7 +49,7 @@ Run the API tests:
 ```powershell
 python -m pip install -r tests/requirements.txt
 $env:PYTHONPATH = "services/api;services"
-python -m pytest -q --ignore=tests/test_ml_baseline.py --ignore=tests/test_ml_score.py --ignore=tests/test_flow_extractor.py
+python -m pytest -q --ignore=tests/test_ml_baseline.py --ignore=tests/test_ml_score.py --ignore=tests/test_torch_baseline.py --ignore=tests/test_flow_extractor.py
 ```
 
 Extract and ingest PCAP flows:
@@ -65,14 +65,20 @@ Train with labelled flows and capture/session grouping:
 ```powershell
 python -m pip install -r services/ml_nids/requirements.txt
 $env:PYTHONPATH = "services"
-python services/ml_nids/baseline.py .\datasets\labelled-flows.json --group-field capture_id
+python services/ml_nids/baseline.py datasets/fixtures/flows.synthetic.labelled.json --group-field capture_id
+python services/ml_nids/score.py artifacts\flow-classifier.joblib datasets/fixtures/flows.synthetic.unlabelled.json --out artifacts\rf-predictions.json
+
+# Optional PyTorch MLP; select a CUDA-enabled PyTorch build first for RTX 2060 use.
+python services/ml_nids/torch_baseline.py datasets/fixtures/flows.synthetic.labelled.json --group-field capture_id --device auto
+python services/ml_nids/torch_score.py artifacts\flow-mlp.pt datasets/fixtures/flows.synthetic.unlabelled.json --device auto --out artifacts\mlp-predictions.json
 ```
 
 Bulk import local IOC and offline prediction files with the loopback-only utilities:
 
 ```powershell
 python scripts/import-iocs.py datasets/fixtures/iocs.synthetic.json --dry-run
-python scripts/import-detections.py artifacts\\predictions.json --dry-run
+python scripts/import-detections.py artifacts\rf-predictions.json --dry-run
+python scripts/import-detections.py artifacts\mlp-predictions.json --dry-run
 ```
 
 Use the dashboard for manual IOC entry and policy-gated agent proposals. Imported model outputs remain uncalibrated and analyst-review-only. The agent approval endpoint records a decision but does not execute the requested action.
@@ -100,7 +106,7 @@ See `docs/` for the audit, architecture decisions, execution schedule, and verif
 
 - The read-only SOC dashboard is served at `http://127.0.0.1:8000/` after the API starts. Paste the local API token from `.env`; the page keeps it in memory only.
 - Synthetic proxy-event replay is available through `scripts/replay-events.py`. It is loopback-only and the included JSONL fixture is explicitly synthetic.
-- A CPU Random Forest flow-classification baseline is in `services/ml_nids/`. It is a research scaffold; no real dataset metrics are claimed.
+- The scikit-learn Random Forest is the CPU benchmark; the PyTorch MLP can use the RTX 2060 CUDA runtime. Both save the dataset checksum, support capture-grouped holdout and emit analyst-review-only scores. Synthetic fixture data is for pipeline mechanics only; no real dataset metrics are claimed.
 - The agent policy module is a deterministic guardrail only. It does not launch scans or execute arbitrary commands.
 
-The dashboard displays imported network flows and local IOC records/matches. Model classifications remain unavailable until a model is trained on labelled, provenance-tracked data. Agent proposals and human approval/rejection are recorded in a tamper-evident local ledger; approvals do not execute actions.
+The dashboard displays imported network flows, NIDS scores, local IOC records/matches and agent proposals. Imported NIDS scores remain uncalibrated and analyst-review-only. Agent proposals and human approval/rejection are recorded in a tamper-evident local ledger; approvals do not execute actions.

@@ -49,7 +49,7 @@ def score_flows(model_path:Path,flows_path:Path):
         scores={str(classes[j]):float(probabilities[i,j]) for j in range(len(classes))}
         result.append({
             "flow_id":flow_id,
-            "predicted_label":int(predictions[i]) if isinstance(predictions[i],(np.integer,int)) else str(predictions[i]),
+            "predicted_label":str(predictions[i]),
             "class_scores":scores,
             "score_semantics":"uncalibrated_random_forest_probability",
             "model_artifact_sha256":model_sha,
