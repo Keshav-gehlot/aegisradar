@@ -17,6 +17,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from ioc_api import initialize_ioc_table, router as ioc_router
 from agent_api import initialize_agent_tables, router as agent_router
+from detection_api import initialize_detection_table, router as detection_router
 
 DB_PATH = Path(os.getenv("AEGIS_DB_PATH", "./aegis.db"))
 API_TOKEN = os.getenv("AEGIS_API_TOKEN", "")
@@ -248,6 +249,7 @@ async def lifespan(_app: FastAPI):
     initialize_database()
     initialize_ioc_table()
     initialize_agent_tables()
+    initialize_detection_table()
     yield
 
 
@@ -259,6 +261,7 @@ app = FastAPI(
 
 app.include_router(ioc_router)
 app.include_router(agent_router)
+app.include_router(detection_router)
 
 
 def require_api_key(

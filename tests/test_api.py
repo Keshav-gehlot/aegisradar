@@ -174,6 +174,54 @@ class ApiTests(unittest.TestCase):
         self.assertTrue(integrity["valid"])
         self.assertGreaterEqual(integrity["records_checked"], 1)
 
+
+    def detection(self, flow_id="f" * 24):
+        return {
+            "flow_id": flow_id,
+            "model_artifact_sha256": "a" * 64,
+            "predicted_label": "1",
+            "class_scores": {"0": 0.25, "1": 0.75},
+            "score_semantics": "uncalibrated_random_forest_probability",
+            "review_status": "model_output_requires_analyst_review",
+            "scored_at": "2027-01-01T08:00:00+00:00",
+        }
+
+    def test_detection_ingest_list_and_provenance(self):
+        self.client.post("/api/v1/flows", json=self.flow(), headers=self.headers)
+        response = self.client.post("/api/v1/detections", json=self.detection(), headers=self.headers)
+        self.assertEqual(response.status_code, 200)
+        listed = self.client.get("/api/v1/detections", headers=self.headers).json()
+        self.assertEqual(listed["items"][0]["review_status"], "model_output_requires_analyst_review")
+        self.assertEqual(listed["items"][0]["model_provenance"], "unverified_artifact_hash")
+
+    def test_detection_requires_existing_flow(self):
+        response = self.client.post("/api/v1/detections", json=self.detection("a" * 24), headers=self.headers)
+        self.assertEqual(response.status_code, 404)
+
+    def test_detection_duplicate_and_conflict(self):
+        self.client.post("/api/v1/flows", json=self.flow(), headers=self.headers)
+        payload = self.detection()
+        first = self.client.post("/api/v1/detections", json=payload, headers=self.headers)
+        second = self.client.post("/api/v1/detections", json=payload, headers=self.headers)
+        payload["predicted_label"] = "0"
+        payload["class_scores"] = {"0": 0.8, "1": 0.2}
+        conflict = self.client.post("/api/v1/detections", json=payload, headers=self.headers)
+        self.assertFalse(first.json()["duplicate"])
+        self.assertTrue(second.json()["duplicate"])
+        self.assertEqual(conflict.status_code, 409)
+
+    def test_detection_score_validation(self):
+        payload = self.detection()
+        payload["class_scores"] = {"0": 0.9, "1": 0.9}
+        self.assertEqual(self.client.post("/api/v1/detections", json=payload, headers=self.headers).status_code, 422)
+
+    def test_detection_hash_chain(self):
+        self.client.post("/api/v1/flows", json=self.flow(), headers=self.headers)
+        self.client.post("/api/v1/detections", json=self.detection(), headers=self.headers)
+        result = self.client.get("/api/v1/detections/integrity", headers=self.headers).json()
+        self.assertTrue(result["valid"])
+        self.assertEqual(len(result["chain_head"]), 64)
+
     def test_dashboard_served(self):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
