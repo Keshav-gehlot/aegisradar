@@ -55,7 +55,23 @@ main{min-width:0;padding:28px clamp(18px,3.2vw,46px) 46px}.topbar{display:flex;a
   <div class="panel"><div class="panel-top"><strong>Stored proxy events</strong><span id="evidence-count">0 records</span></div><div class="table-wrap"><table><thead><tr><th>Trace ID</th><th>Observed at</th><th>Method</th><th>Path</th><th>Status</th><th>Bytes</th><th>Client IP</th></tr></thead><tbody id="evidence-rows"><tr><td colspan="7" class="empty">No evidence loaded.</td></tr></tbody></table></div></div>
 </section>
 <section class="view" id="view-detection"><div class="grid"><article class="card"><div class="card-head"><span>Imported flow records</span></div><div class="card-value" id="nids-flow-count">—</div><div class="card-foot">Offline PCAP / PCAPNG parsing</div></article><article class="card"><div class="card-head"><span>Model status</span></div><div class="card-value">Not loaded</div><div class="card-foot">No inference metrics are being claimed</div></article></div><div class="section-title"><div><h2>Recent network flows</h2><p>Flow features extracted from local capture files and ingested into the evidence API.</p></div></div><div class="panel"><div class="panel-top"><strong>Flow records</strong><span id="flow-count">0 records</span></div><div class="table-wrap"><table><thead><tr><th>Flow ID</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Packets</th><th>Bytes</th><th>Duration</th></tr></thead><tbody id="flow-rows"><tr><td colspan="7" class="empty">No flow records loaded.</td></tr></tbody></table></div></div><div class="notice" style="margin-top:16px"><strong>Detection model not loaded.</strong>The CPU Random Forest baseline is available as a separate training utility. Train it on labelled, provenance-tracked flows before showing classification results here.</div></section>
-<section class="view" id="view-agents"><div class="notice"><strong>Agent orchestration is policy-only at this stage.</strong>The current module enforces an allowlist, permitted action names and a per-run action budget. No autonomous scanning or arbitrary command execution is enabled.</div></section>
+<section class="view" id="view-agents">
+<div class="notice"><strong>Approval workflow only — no actions are executed.</strong>Proposals are checked against the local Juice Shop / localhost allowlist and three read-only action types. Approval records a human decision; no runner, scanner or shell execution is available.</div>
+<div class="section-title"><div><h2>Propose a scoped action</h2><p>Only the isolated lab endpoints and permitted action labels are accepted.</p></div></div>
+<div class="panel"><form id="agent-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;padding:16px">
+<label style="display:grid;gap:5px;color:var(--muted);font-size:11px">Target<input id="agent-target" required value="http://juice-shop:3000/" maxlength="512" style="background:#07111e;border:1px solid #2b4058;border-radius:8px;padding:9px;color:var(--text)"></label>
+<label style="display:grid;gap:5px;color:var(--muted);font-size:11px">Permitted action<select id="agent-action" style="background:#07111e;border:1px solid #2b4058;border-radius:8px;padding:9px;color:var(--text)"><option value="health_check">health_check</option><option value="read_only_probe">read_only_probe</option><option value="record_observation">record_observation</option></select></label>
+<label style="display:grid;gap:5px;color:var(--muted);font-size:11px">Purpose<input id="agent-purpose" required minlength="5" maxlength="500" placeholder="Describe the read-only check" style="background:#07111e;border:1px solid #2b4058;border-radius:8px;padding:9px;color:var(--text)"></label>
+<label style="display:grid;gap:5px;color:var(--muted);font-size:11px">Requested by<input id="agent-requester" required maxlength="80" value="local-operator" style="background:#07111e;border:1px solid #2b4058;border-radius:8px;padding:9px;color:var(--text)"></label>
+<div style="display:flex;align-items:end"><button class="btn" id="agent-submit" type="submit">Submit for review</button></div>
+</form><div id="agent-feedback" style="padding:0 16px 14px;color:var(--muted);font-size:12px" role="status">Submitting a proposal does not initiate network traffic.</div></div>
+<div class="section-title"><div><h2>Review proposals</h2><p>Approvals are recorded in a tamper-evident audit ledger; they do not trigger execution.</p></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+<label style="display:grid;gap:4px;color:var(--muted);font-size:11px">Reviewer label<input id="agent-reviewer" value="local-reviewer" maxlength="80" style="background:#07111e;border:1px solid #2b4058;border-radius:8px;padding:8px;color:var(--text)"></label>
+<label style="display:grid;gap:4px;color:var(--muted);font-size:11px">Rejection reason<input id="agent-reject-reason" value="Scope not approved" maxlength="500" style="background:#07111e;border:1px solid #2b4058;border-radius:8px;padding:8px;color:var(--text)"></label>
+</div>
+<div class="panel"><div class="panel-top"><strong>Agent proposal ledger</strong><span id="agent-count">0 plans</span></div><div class="table-wrap"><table><thead><tr><th>Target</th><th>Action</th><th>Requested by</th><th>Policy</th><th>Status</th><th>Review</th></tr></thead><tbody id="agent-rows"><tr><td colspan="6" class="empty">Connect to load proposals.</td></tr></tbody></table></div></div>
+</section>
 <section class="view" id="view-intel">
 <div class="grid"><article class="card"><div class="card-head"><span>Active indicators</span></div><div class="card-value" id="ioc-total">—</div><div class="card-foot">Within first-seen / expiry window</div></article><article class="card"><div class="card-head"><span>Flow matches</span></div><div class="card-value" id="ioc-match-total">—</div><div class="card-foot">Exact endpoint IP matches</div></article></div>
 <div class="section-title"><div><h2>Add local indicator</h2><p>Manual/local IOC entry. Source claims remain unverified.</p></div></div>
@@ -78,7 +94,7 @@ main{min-width:0;padding:28px clamp(18px,3.2vw,46px) 46px}.topbar{display:flex;a
 </main></div>
 <script>
 (() => {
-  const state = { token: "", events: [], flows: [], iocs: [], matches: [] };
+  const state = { token: "", events: [], flows: [], iocs: [], matches: [], agentPlans: [] };
   const $ = (id) => document.getElementById(id);
   const titles = {overview:"Security overview",evidence:"Evidence explorer",detection:"NIDS detection",agents:"Agent runs",intel:"Threat intelligence",settings:"Local settings"};
   function setApi(ok, label) { $("api-dot").classList.toggle("ok", ok); $("api-status").textContent = label; if(!ok) $("metric-integrity").textContent = "Unknown"; }
@@ -111,6 +127,28 @@ main{min-width:0;padding:28px clamp(18px,3.2vw,46px) 46px}.topbar{display:flex;a
     const matchBody=$("ioc-match-rows");
     if(!state.matches.length) emptyRow(matchBody,6,"No active IP indicator matches.");
     else {const frag=document.createDocumentFragment();state.matches.forEach(m=>{const tr=document.createElement("tr");cell(tr,m.flow_id,"mono");cell(tr,m.indicator,"mono");cell(tr,m.matched_field);cell(tr,m.source);cell(tr,m.confidence);cell(tr,m.verdict,"pill warn");frag.appendChild(tr);});matchBody.replaceChildren(frag);}
+    $("agent-count").textContent=state.agentPlans.length+" plans";
+    const agentBody=$("agent-rows");
+    if(!state.agentPlans.length) emptyRow(agentBody,6,"No agent proposals have been submitted.");
+    else {
+      const agentFrag=document.createDocumentFragment();
+      state.agentPlans.forEach(p=>{
+        const tr=document.createElement("tr");
+        cell(tr,p.target); cell(tr,p.action); cell(tr,p.requested_by);
+        cell(tr,p.policy_reason,p.policy_allowed?"pill good":"pill warn");
+        cell(tr,p.state);
+        const td=document.createElement("td");
+        if(p.state==="awaiting_approval"){
+          const approve=document.createElement("button"); approve.className="btn"; approve.type="button";
+          approve.textContent="Approve"; approve.dataset.planAction="approve"; approve.dataset.planId=p.plan_id;
+          const reject=document.createElement("button"); reject.className="btn secondary"; reject.type="button";
+          reject.textContent="Reject"; reject.dataset.planAction="reject"; reject.dataset.planId=p.plan_id;
+          td.append(approve,reject);
+        } else { td.textContent="No action available"; }
+        tr.appendChild(td); agentFrag.appendChild(tr);
+      });
+      agentBody.replaceChildren(agentFrag);
+    }
     $("metric-status").textContent=recent.length?String(recent[0].status):"—";
     $("metric-fresh").textContent=recent.length?new Date(recent[0].observed_at).toLocaleString():"—";
   }
@@ -132,6 +170,9 @@ main{min-width:0;padding:28px clamp(18px,3.2vw,46px) 46px}.topbar{display:flex;a
       const matchResponse=await fetch("/api/v1/ioc-matches?limit=200",{headers:{"X-Aegis-API-Key":state.token},cache:"no-store"});
       if(!matchResponse.ok) throw new Error("IOC matches failed ("+matchResponse.status+")");
       const matchPayload=await matchResponse.json(); state.matches=matchPayload.items||[];
+      const plansResponse=await fetch("/api/v1/agent/plans?limit=100",{headers:{"X-Aegis-API-Key":state.token},cache:"no-store"});
+      if(!plansResponse.ok) throw new Error("Agent plan request failed ("+plansResponse.status+")");
+      const plansPayload=await plansResponse.json(); state.agentPlans=plansPayload.items||[];
       renderRows();
       const integrityResponse=await fetch("/api/v1/integrity",{headers:{"X-Aegis-API-Key":state.token},cache:"no-store"});
       if(!integrityResponse.ok) throw new Error("Integrity verification failed ("+integrityResponse.status+")");
@@ -139,7 +180,10 @@ main{min-width:0;padding:28px clamp(18px,3.2vw,46px) 46px}.topbar{display:flex;a
       const iocIntegrityResponse=await fetch("/api/v1/iocs/integrity",{headers:{"X-Aegis-API-Key":state.token},cache:"no-store"});
       if(!iocIntegrityResponse.ok) throw new Error("IOC integrity failed ("+iocIntegrityResponse.status+")");
       const iocIntegrity=await iocIntegrityResponse.json();
-      integrity.valid=Boolean(integrity.valid && iocIntegrity.valid);
+      const agentIntegrityResponse=await fetch("/api/v1/agent/plans/integrity",{headers:{"X-Aegis-API-Key":state.token},cache:"no-store"});
+      if(!agentIntegrityResponse.ok) throw new Error("Agent audit integrity failed ("+agentIntegrityResponse.status+")");
+      const agentIntegrity=await agentIntegrityResponse.json();
+      integrity.valid=Boolean(integrity.valid && iocIntegrity.valid && agentIntegrity.valid);
       $("metric-integrity").textContent=integrity.valid?"Valid":"Invalid";
       $("metric-integrity").style.color=integrity.valid?"var(--green)":"var(--red)";
       $("connection-error").textContent=integrity.valid?"":"Evidence chain integrity check failed.";
@@ -166,11 +210,42 @@ main{min-width:0;padding:28px clamp(18px,3.2vw,46px) 46px}.topbar{display:flex;a
     } catch(error) { $("ioc-feedback").textContent=error.message; }
     finally { $("ioc-submit").disabled=false; }
   }
+  async function submitAgentPlan(event) {
+    event.preventDefault();
+    if(!state.token) { $("agent-feedback").textContent="Connect to the API before submitting a proposal."; return; }
+    const payload={target:$("agent-target").value.trim(),action:$("agent-action").value,
+      purpose:$("agent-purpose").value.trim(),requested_by:$("agent-requester").value.trim()};
+    $("agent-submit").disabled=true;
+    try {
+      const response=await fetch("/api/v1/agent/plans",{method:"POST",headers:{"Content-Type":"application/json","X-Aegis-API-Key":state.token},body:JSON.stringify(payload)});
+      const result=await response.json();
+      if(!response.ok) throw new Error(Array.isArray(result.detail)?result.detail.map(e=>e.msg).join("; "):result.detail||"Proposal failed");
+      $("agent-feedback").textContent=result.allowed?"Policy passed. Proposal is awaiting human review; execution remains disabled.":"Policy denied this proposal: "+result.policy_reason;
+      $("agent-purpose").value=""; refresh();
+    } catch(error) { $("agent-feedback").textContent=error.message; }
+    finally { $("agent-submit").disabled=false; }
+  }
+  async function reviewAgentPlan(event) {
+    const button=event.target.closest("button[data-plan-action]");
+    if(!button) return;
+    const action=button.dataset.planAction, planId=button.dataset.planId;
+    const reviewer=$("agent-reviewer").value.trim();
+    if(!reviewer) { $("agent-feedback").textContent="Enter a reviewer label first."; return; }
+    const payload=action==="approve"?{approved_by:reviewer}:{rejected_by:reviewer,reason:$("agent-reject-reason").value.trim()};
+    const url="/api/v1/agent/plans/"+encodeURIComponent(planId)+"/"+action;
+    try {
+      const response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","X-Aegis-API-Key":state.token},body:JSON.stringify(payload)});
+      const result=await response.json();
+      if(!response.ok) throw new Error(result.detail||"Review action failed");
+      $("agent-feedback").textContent=action==="approve"?"Approval recorded. No execution was started.":"Rejection recorded.";
+      refresh();
+    } catch(error) { $("agent-feedback").textContent=error.message; }
+  }
   function connect() { state.token=$("api-token").value.trim(); if(state.token.length<32){$("connection-error").textContent="Enter the local API token (minimum 32 characters).";return;} refresh(); }
   function showView(name) { document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name)); document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name)); $("page-title").textContent=titles[name]||"AegisRadar"; }
   document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
   document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.go)));
-  $("connect").addEventListener("click",connect); $("refresh").addEventListener("click",refresh); $("ioc-form").addEventListener("submit",submitIoc);
+  $("connect").addEventListener("click",connect); $("refresh").addEventListener("click",refresh); $("ioc-form").addEventListener("submit",submitIoc); $("agent-form").addEventListener("submit",submitAgentPlan); $("agent-rows").addEventListener("click",reviewAgentPlan);
   $("event-search").addEventListener("input",renderRows);
   $("api-token").addEventListener("keydown",e=>{if(e.key==="Enter")connect();});
   refresh();
