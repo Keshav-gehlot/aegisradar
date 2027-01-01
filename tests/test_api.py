@@ -238,7 +238,19 @@ class ApiTests(unittest.TestCase):
         self.assertIn("Evidence explorer", response.text)
 
     def test_health(self):
-        self.assertEqual(self.client.get("/healthz").status_code, 200)
+        response = self.client.get("/healthz")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers.get("X-Content-Type-Options"), "nosniff")
+        self.assertEqual(response.headers.get("X-Frame-Options"), "DENY")
+        self.assertEqual(response.headers.get("Cache-Control"), "no-store")
+
+    def test_oversized_request_body_rejected(self):
+        response = self.client.post(
+            "/api/v1/proxy-events",
+            content=b"x" * (1024 * 1024 + 1),
+            headers={**self.headers, "Content-Type": "application/json"},
+        )
+        self.assertEqual(response.status_code, 413)
 
     def test_readiness_checks_database_and_ioc_store(self):
         response = self.client.get("/readyz")
