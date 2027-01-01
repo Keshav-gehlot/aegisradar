@@ -226,6 +226,15 @@ class ApiTests(unittest.TestCase):
         response = self.client.post("/api/v1/detections", json=payload, headers=self.headers)
         self.assertEqual(response.status_code, 200)
 
+    def test_detection_requires_highest_scoring_label(self):
+        self.client.post("/api/v1/flows", json=self.flow(), headers=self.headers)
+        payload = self.detection()
+        payload["predicted_label"] = "0"
+        self.assertEqual(
+            self.client.post("/api/v1/detections", json=payload, headers=self.headers).status_code,
+            422,
+        )
+
     def test_detection_score_validation(self):
         payload = self.detection()
         payload["class_scores"] = {"0": 0.9, "1": 0.9}
