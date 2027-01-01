@@ -12,11 +12,13 @@ This first vertical slice contains:
 - An authenticated FastAPI evidence-ingestion service with SQLite persistence and idempotent trace IDs.
 - A one-way log collector between the range and control networks.
 - A Windows PowerShell verification script.
-- An authenticated SOC dashboard for proxy evidence, offline network flows and local IOC records.
-- Separate integrity checks for proxy events, PCAP-derived flow records and IOC registry entries.
-- CPU Random Forest training/evaluation with capture/session-grouped holdout support.
+- An authenticated six-workspace SOC dashboard for proxy evidence, offline network flows, NIDS scores, agent proposals and local IOC records.
+- Separate hash-chain integrity checks for proxy events, PCAP-derived flow records, IOC records, agent decisions and imported NIDS outputs.
+- CPU Random Forest training/evaluation with capture/session-grouped holdout, offline scoring and analyst-review-only prediction ingestion.
 - An offline PCAP/PCAPNG flow extractor and loopback-only ingestion client.
-- Local IOC parsing and expiry-aware IP matching with explicit unverified provenance.
+- Local IOC parsing/import, expiry-aware IP matching and explicit unverified provenance.
+- Policy-gated agent proposals with a human review ledger; approvals never execute actions.
+- API request-size and response-header hardening, database readiness checks, plus Windows and Docker-image CI validation.
 
 ## Requirements
 
@@ -47,7 +49,7 @@ Run the API tests:
 ```powershell
 python -m pip install -r tests/requirements.txt
 $env:PYTHONPATH = "services/api;services"
-python -m pytest -q --ignore=tests/test_ml_baseline.py --ignore=tests/test_flow_extractor.py
+python -m pytest -q --ignore=tests/test_ml_baseline.py --ignore=tests/test_ml_score.py --ignore=tests/test_flow_extractor.py
 ```
 
 Extract and ingest PCAP flows:
@@ -66,9 +68,18 @@ $env:PYTHONPATH = "services"
 python services/ml_nids/baseline.py .\datasets\labelled-flows.json --group-field capture_id
 ```
 
+Bulk import local IOC and offline prediction files with the loopback-only utilities:
+
+```powershell
+python scripts/import-iocs.py datasets/fixtures/iocs.synthetic.json --dry-run
+python scripts/import-detections.py artifacts\\predictions.json --dry-run
+```
+
+Use the dashboard for manual IOC entry and policy-gated agent proposals. Imported model outputs remain uncalibrated and analyst-review-only. The agent approval endpoint records a decision but does not execute the requested action.
+
 ## Security boundary
 
-This is a localhost research lab. Do not expose it to public networks or test systems without explicit authorization. The agent swarm, external scanning, live packet capture, and automated model retraining are not part of this initial slice.
+This is a localhost research lab. Do not expose it to public networks or test systems without explicit authorization. Autonomous agents, external scanning, live packet capture, external IOC downloads, DNS enrichment, and automated model retraining are not enabled. PCAP processing and model scoring are offline file workflows.
 
 ## Evidence limitations
 
