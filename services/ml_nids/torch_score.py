@@ -64,7 +64,7 @@ def score_flows(model_path: Path, flows_path: Path, device_name: str = "auto"):
             "flow_id": flow_id,
             "predicted_label": str(label),
             "class_scores": class_scores,
-            "score_semantics": "uncalibrated_random_forest_probability",
+            "score_semantics": "uncalibrated_pytorch_mlp_probability",
             "model_artifact_sha256": model_sha256,
             "scored_at": scored_at,
             "review_status": "model_output_requires_analyst_review",

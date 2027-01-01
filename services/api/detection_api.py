@@ -45,7 +45,7 @@ class ModelDetection(BaseModel):
     model_artifact_sha256:str=Field(min_length=64,max_length=64)
     predicted_label:str=Field(min_length=1,max_length=64)
     class_scores:dict[str,float]=Field(min_length=2,max_length=20)
-    score_semantics:Literal["uncalibrated_random_forest_probability"]
+    score_semantics:Literal["uncalibrated_random_forest_probability","uncalibrated_pytorch_mlp_probability"]
     review_status:Literal["model_output_requires_analyst_review"]
     scored_at:datetime
 

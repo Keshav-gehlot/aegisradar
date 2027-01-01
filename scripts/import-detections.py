@@ -36,7 +36,7 @@ def load_prediction_file(path:Path):
             raise ValueError(f"prediction {n} has an invalid flow_id")
         if not isinstance(record["predicted_label"],(str,int)) or isinstance(record["predicted_label"],bool):
             raise ValueError(f"prediction {n} has an invalid predicted_label")
-        if record["score_semantics"]!="uncalibrated_random_forest_probability":
+        if record["score_semantics"] not in {"uncalibrated_random_forest_probability","uncalibrated_pytorch_mlp_probability"}:
             raise ValueError(f"prediction {n} has unsupported score semantics")
         if record["review_status"]!="model_output_requires_analyst_review":
             raise ValueError(f"prediction {n} must require analyst review")

@@ -67,7 +67,7 @@ class TorchBaselineTests(unittest.TestCase):
         self.assertAlmostEqual(sum(results[0]["class_scores"].values()), 1.0, places=5)
         self.assertEqual(
             results[0]["score_semantics"],
-            "uncalibrated_random_forest_probability",
+            "uncalibrated_pytorch_mlp_probability",
         )
         self.assertEqual(
             results[0]["review_status"],
