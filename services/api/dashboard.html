@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>AegisRadar · Security Operations</title>
+<style>
+:root{color-scheme:dark;--bg:#080f1c;--panel:#101b2b;--panel2:#142238;--line:#26374d;--text:#e8f0fb;--muted:#91a2b9;--cyan:#5ce1e6;--green:#62d7a4;--amber:#efbd65;--red:#ff7e86}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -20%,#1b3650 0,transparent 45%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}button{cursor:pointer}.shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh}.sidebar{border-right:1px solid var(--line);padding:24px 16px;background:#091322e8;display:flex;flex-direction:column;gap:28px}.brand{display:flex;align-items:center;gap:12px;padding:0 8px}.mark{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#55dbe0,#527de7);display:grid;place-items:center;color:#06121f;font-weight:900;font-size:19px}.brand strong{letter-spacing:.04em;font-size:15px}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.13em;text-transform:uppercase}
+.nav-label{color:#647991;font-size:10px;text-transform:uppercase;letter-spacing:.15em;padding:0 10px;margin-bottom:8px}.nav{display:grid;gap:5px}.nav button{border:0;color:#9aabc0;background:transparent;text-align:left;border-radius:9px;padding:10px 12px;display:flex;align-items:center;gap:12px}.nav button:hover,.nav button.active{background:#17283d;color:#f4f8ff}.nav button.active{box-shadow:inset 2px 0 var(--cyan)}.nav .glyph{width:18px;text-align:center;color:#80a9c4}.side-foot{margin-top:auto;padding:14px;border:1px solid var(--line);border-radius:12px;background:#101b2b}.side-foot b{display:block;font-size:12px}.side-foot span{color:var(--muted);font-size:11px}
+main{min-width:0;padding:28px clamp(18px,3.2vw,46px) 46px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:30px}.eyebrow{color:var(--cyan);font-size:11px;text-transform:uppercase;letter-spacing:.17em}.topbar h1{margin:4px 0 0;font-size:clamp(23px,3vw,30px);letter-spacing:-.04em}.top-actions{display:flex;align-items:center;gap:10px}.status{border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--muted);font-size:12px;display:flex;align-items:center;gap:8px}.dot{width:7px;height:7px;border-radius:50%;background:var(--amber)}.dot.ok{background:var(--green);box-shadow:0 0 10px #62d7a488}.btn{border:1px solid #31506a;background:#18334a;color:#dffbff;border-radius:9px;padding:8px 13px}.btn:hover{background:#21465f}.btn.secondary{background:transparent;color:#b4c5d8;border-color:var(--line)}
+.connect{display:flex;gap:9px;align-items:center;padding:12px 14px;border:1px solid var(--line);background:#0e1a2a;border-radius:12px;margin-bottom:22px}.connect label{color:var(--muted);font-size:12px;white-space:nowrap}.connect input{min-width:0;flex:1;background:#07111e;border:1px solid #2b4058;border-radius:8px;padding:9px 11px;color:var(--text);outline:none}.connect input:focus{border-color:var(--cyan)}.hint{color:var(--muted);font-size:11px;margin-left:4px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card{border:1px solid var(--line);background:linear-gradient(145deg,#132238,#0e1929);border-radius:14px;padding:17px;min-width:0}.card-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}.card-value{font-size:29px;font-weight:650;letter-spacing:-.04em;margin:12px 0 2px}.card-foot{color:#71869e;font-size:11px}.accent{color:var(--cyan)}.section-title{display:flex;justify-content:space-between;align-items:end;gap:14px;margin:28px 0 13px}.section-title h2{margin:0;font-size:16px}.section-title p{margin:3px 0 0;color:var(--muted);font-size:12px}.panel{border:1px solid var(--line);background:#0e1929;border-radius:14px;overflow:hidden}.panel-top{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.panel-top strong{font-size:13px}.panel-top span{font-size:11px;color:var(--muted)}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:760px}th,td{text-align:left;padding:12px 15px;border-bottom:1px solid #1d2d41;white-space:nowrap}th{color:#71869e;font-size:10px;text-transform:uppercase;letter-spacing:.12em;font-weight:600}td{font-size:12px;color:#c8d5e4}tr:last-child td{border-bottom:0}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#a8dce4}.pill{display:inline-flex;border:1px solid #31465d;border-radius:99px;padding:3px 8px;font-size:10px;color:#b9c9d8}.pill.good{border-color:#275b4a;color:var(--green)}.pill.warn{border-color:#66502f;color:var(--amber)}.empty{padding:32px;text-align:center;color:var(--muted)}.view{display:none}.view.active{display:block}.notice{padding:24px;border:1px dashed #39516a;border-radius:14px;color:var(--muted);background:#0d1827}.notice strong{color:var(--text);display:block;margin-bottom:6px}.search{background:#07111e;border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--text);width:min(260px,44vw)}.error{color:var(--red);font-size:12px;margin-left:auto}
+@media(max-width:900px){.shell{grid-template-columns:72px 1fr}.sidebar{padding:18px 10px}.brand{justify-content:center;padding:0}.brand .brand-copy,.nav-label,.nav .nav-text,.side-foot{display:none}.nav button{justify-content:center;padding:12px 8px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.shell{display:block}.sidebar{position:sticky;top:0;z-index:5;flex-direction:row;align-items:center;padding:9px 12px;border-right:0;border-bottom:1px solid var(--line)}.brand{flex:none}.brand .brand-copy{display:block}.nav{display:flex;flex:1;justify-content:flex-end;gap:2px}.nav button{padding:9px}.nav .nav-text{display:none}.sidebar .nav-label,.side-foot{display:none}main{padding:20px 14px 34px}.topbar{align-items:flex-start;flex-direction:column;margin-bottom:20px}.top-actions{width:100%;justify-content:space-between}.connect{flex-wrap:wrap}.connect label{width:100%}.connect .hint{width:100%;margin:0}.grid{gap:9px}.card{padding:13px}.card-value{font-size:24px}.section-title{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand"><div class="mark">A</div><div class="brand-copy"><strong>AEGISRADAR</strong><small>Security intelligence</small></div></div>
+  <div><div class="nav-label">Workspace</div><nav class="nav" aria-label="Workspace">
+    <button class="active" data-view="overview"><span class="glyph">◈</span><span class="nav-text">Overview</span></button>
+    <button data-view="evidence"><span class="glyph">▤</span><span class="nav-text">Evidence</span></button>
+    <button data-view="detection"><span class="glyph">⌁</span><span class="nav-text">NIDS Detection</span></button>
+    <button data-view="agents"><span class="glyph">⌘</span><span class="nav-text">Agent Runs</span></button>
+    <button data-view="intel"><span class="glyph">◎</span><span class="nav-text">Threat Intel</span></button>
+    <button data-view="settings"><span class="glyph">⚙</span><span class="nav-text">Settings</span></button>
+  </nav></div>
+  <div class="side-foot"><b>LOCAL RESEARCH MODE</b><span>Loopback-bound control plane</span></div>
+</aside>
+<main>
+<header class="topbar"><div><div class="eyebrow">Operations / Local environment</div><h1 id="page-title">Security overview</h1></div><div class="top-actions"><div class="status"><i class="dot" id="api-dot"></i><span id="api-status">Checking API</span></div><button class="btn secondary" id="refresh">Refresh data ↻</button></div></header>
+<section class="connect" aria-label="API connection">
+  <label for="api-token">Evidence API token</label>
+  <input id="api-token" type="password" autocomplete="off" spellcheck="false" placeholder="Paste AEGIS_API_TOKEN from your local .env">
+  <button class="btn" id="connect">Connect</button>
+  <span class="hint">Kept in memory only; not saved in browser storage.</span>
+  <span class="error" id="connection-error" role="status"></span>
+</section>
+<section class="view active" id="view-overview">
+  <div class="grid">
+    <article class="card"><div class="card-head"><span>Proxy events stored</span><span class="accent">01</span></div><div class="card-value" id="metric-events">—</div><div class="card-foot">Persisted evidence records</div></article>
+    <article class="card"><div class="card-head"><span>API availability</span><span class="accent">02</span></div><div class="card-value" id="metric-api">Unknown</div><div class="card-foot">Local FastAPI service</div></article>
+    <article class="card"><div class="card-head"><span>Latest HTTP status</span><span class="accent">03</span></div><div class="card-value" id="metric-status">—</div><div class="card-foot">From most recent stored event</div></article>
+    <article class="card"><div class="card-head"><span>Evidence freshness</span><span class="accent">04</span></div><div class="card-value" id="metric-fresh">—</div><div class="card-foot">Timestamp of latest observed request</div></article>
+  </div>
+  <div class="section-title"><div><h2>Recent evidence</h2><p>Most recent proxy events received by the evidence API.</p></div><button class="btn secondary" data-go="evidence">Open evidence →</button></div>
+  <div class="panel"><div class="panel-top"><strong>Proxy event stream</strong><span id="overview-count">Waiting for connection</span></div><div class="table-wrap"><table><thead><tr><th>Trace ID</th><th>Observed at</th><th>Method / path</th><th>Status</th><th>Client</th></tr></thead><tbody id="overview-rows"><tr><td colspan="5" class="empty">Connect using your local API token to load evidence.</td></tr></tbody></table></div></div>
+</section>
+<section class="view" id="view-evidence">
+  <div class="section-title"><div><h2>Evidence explorer</h2><p>Authenticated, read-only view of persisted proxy telemetry.</p></div><input class="search" id="event-search" placeholder="Filter trace, path, client…" aria-label="Filter events"></div>
+  <div class="panel"><div class="panel-top"><strong>Stored proxy events</strong><span id="evidence-count">0 records</span></div><div class="table-wrap"><table><thead><tr><th>Trace ID</th><th>Observed at</th><th>Method</th><th>Path</th><th>Status</th><th>Bytes</th><th>Client IP</th></tr></thead><tbody id="evidence-rows"><tr><td colspan="7" class="empty">No evidence loaded.</td></tr></tbody></table></div></div>
+</section>
+<section class="view" id="view-detection"><div class="notice"><strong>NIDS detection workspace is not connected yet.</strong>The repository now contains a reproducible CPU Random Forest baseline scaffold. Dataset ingestion, flow extraction, evaluation artifacts and live inference must be integrated and independently tested before detection metrics appear here.</div></section>
+<section class="view" id="view-agents"><div class="notice"><strong>Agent orchestration is policy-only at this stage.</strong>The current module enforces an allowlist, permitted action names and a per-run action budget. No autonomous scanning or arbitrary command execution is enabled.</div></section>
+<section class="view" id="view-intel"><div class="notice"><strong>Threat intelligence enrichment is not connected yet.</strong>IOC feeds, source provenance, expiry, confidence and false-positive handling will be added before any intelligence verdict is displayed.</div></section>
+<section class="view" id="view-settings"><div class="notice"><strong>Local connection settings</strong>The dashboard calls the same-origin API. The token is held only in page memory for this session. Reloading the page clears it. The API remains bound to 127.0.0.1 by the Compose configuration.</div></section>
+</main></div>
+<script>
+(() => {
+  const state = { token: "", events: [] };
+  const $ = (id) => document.getElementById(id);
+  const titles = {overview:"Security overview",evidence:"Evidence explorer",detection:"NIDS detection",agents:"Agent runs",intel:"Threat intelligence",settings:"Local settings"};
+  function setApi(ok, label) { $("api-dot").classList.toggle("ok", ok); $("api-status").textContent = label; $("metric-api").textContent = ok ? "Online" : "Offline"; }
+  function cell(row, value, className) { const td=document.createElement("td"); td.textContent=String(value ?? "—"); if(className) td.className=className; row.appendChild(td); }
+  function emptyRow(body, span, message) { const tr=document.createElement("tr"); const td=document.createElement("td"); td.colSpan=span; td.className="empty"; td.textContent=message; tr.appendChild(td); body.replaceChildren(tr); }
+  function renderRows() {
+    const recent=state.events.slice(0,8), over=$("overview-rows"), all=$("evidence-rows");
+    if(!recent.length) emptyRow(over,5,"No proxy evidence has been ingested yet.");
+    else { const frag=document.createDocumentFragment(); recent.forEach(e=>{const tr=document.createElement("tr");cell(tr,e.trace_id,"mono");cell(tr,e.observed_at);cell(tr,e.method+" "+e.path);cell(tr,e.status,e.status>=500?"pill warn":"pill good");cell(tr,e.client_ip);frag.appendChild(tr);});over.replaceChildren(frag); }
+    const q=$("event-search").value.trim().toLowerCase();
+    const filtered=state.events.filter(e=>[e.trace_id,e.path,e.client_ip,e.method,String(e.status)].join(" ").toLowerCase().includes(q));
+    $("evidence-count").textContent=filtered.length+" of "+state.events.length+" records";
+    if(!filtered.length) emptyRow(all,7,"No matching evidence records.");
+    else {const frag=document.createDocumentFragment();filtered.forEach(e=>{const tr=document.createElement("tr");cell(tr,e.trace_id,"mono");cell(tr,e.observed_at);cell(tr,e.method);cell(tr,e.path);cell(tr,e.status,e.status>=500?"pill warn":"pill good");cell(tr,e.bytes_sent);cell(tr,e.client_ip);frag.appendChild(tr);});all.replaceChildren(frag);}
+    $("overview-count").textContent=state.events.length+" records loaded";
+    $("metric-events").textContent=String(state.events.length);
+    $("metric-status").textContent=recent.length?String(recent[0].status):"—";
+    $("metric-fresh").textContent=recent.length?new Date(recent[0].observed_at).toLocaleString():"—";
+  }
+  async function refresh() {
+    try {
+      const health=await fetch("/healthz",{cache:"no-store"});
+      if(!health.ok) throw new Error("API health endpoint returned "+health.status);
+      setApi(true,"API online");
+      if(!state.token) return;
+      const response=await fetch("/api/v1/proxy-events?limit=200",{headers:{"X-Aegis-API-Key":state.token},cache:"no-store"});
+      if(!response.ok) throw new Error(response.status===401?"Invalid API token":"Evidence request failed ("+response.status+")");
+      const payload=await response.json(); state.events=payload.items||[]; renderRows(); $("connection-error").textContent="";
+    } catch(e) { setApi(false,"API unavailable"); if(state.token) $("connection-error").textContent=e.message; }
+  }
+  function connect() { state.token=$("api-token").value.trim(); if(state.token.length<32){$("connection-error").textContent="Enter the local API token (minimum 32 characters).";return;} refresh(); }
+  function showView(name) { document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name)); document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name)); $("page-title").textContent=titles[name]||"AegisRadar"; }
+  document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+  document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.go)));
+  $("connect").addEventListener("click",connect); $("refresh").addEventListener("click",refresh);
+  $("event-search").addEventListener("input",renderRows);
+  $("api-token").addEventListener("keydown",e=>{if(e.key==="Enter")connect();});
+  refresh();
+})();
+</script>
+</body></html>
