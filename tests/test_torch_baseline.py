@@ -48,6 +48,9 @@ class TorchBaselineTests(unittest.TestCase):
             device_name="cpu", epochs=3, batch_size=8, seed=7,
         )
         self.assertEqual(report["device"], "cpu")
+        self.assertEqual(report["device_name"], "CPU")
+        self.assertTrue(report["torch_version"])
+        self.assertIn("cuda_runtime", report)
         self.assertEqual(report["metrics"]["split_strategy"], "grouped_holdout")
         self.assertEqual(report["metrics"]["group_overlap_count"], 0)
         self.assertTrue((self.out / "flow-mlp.pt").exists())
