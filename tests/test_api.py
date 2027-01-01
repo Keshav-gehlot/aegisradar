@@ -295,6 +295,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("AEGISRADAR", response.text)
         self.assertIn("Evidence explorer", response.text)
+        self.assertIn("Score semantics", response.text)
 
     def test_health(self):
         response = self.client.get("/healthz")
