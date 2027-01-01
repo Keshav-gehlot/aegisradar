@@ -5,7 +5,7 @@ The current implementation is a governance ledger, not an autonomous agent runne
 ## Allowed proposal scope
 - Targets: `juice-shop:3000`, `localhost:8080`, and `127.0.0.1:8080`.
 - Actions: `health_check`, `read_only_probe`, `record_observation`.
-- URL credentials, public hosts, unapproved ports, non-HTTP schemes, query strings and non-root URL paths are denied.
+- Only plain HTTP with an explicit port is accepted. HTTPS, URL credentials, public hosts, unapproved host/port pairs, missing ports, query strings and non-root URL paths are denied.
 - Unknown action labels are stored as policy-denied proposals, not executed.
 
 ## Human decision states
