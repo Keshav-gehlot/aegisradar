@@ -24,7 +24,7 @@ This first vertical slice contains:
 
 - Windows 11 with Docker Desktop using the WSL2 backend and Linux containers.
 - Python 3.11+ for local tests.
-- NVIDIA Windows driver; RTX 2060 is planned for later model development, not required for Day 1.
+- NVIDIA Windows driver; RTX 2060 is used for later host-side PyTorch CUDA work, not required for Day 1. See `docs/GPU-SETUP.md`.
 
 ## Start (PowerShell)
 
@@ -37,7 +37,7 @@ docker compose up --build -d
 
 Open http://127.0.0.1:8080 for the local lab target.
 
-Run the Day 1 verification:
+Run the Day 1 local integration verification:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
@@ -76,6 +76,14 @@ python scripts/import-detections.py artifacts\\predictions.json --dry-run
 ```
 
 Use the dashboard for manual IOC entry and policy-gated agent proposals. Imported model outputs remain uncalibrated and analyst-review-only. The agent approval endpoint records a decision but does not execute the requested action.
+
+Verify RTX 2060 / PyTorch CUDA after installing the CUDA-enabled PyTorch build selected from the official Windows installer selector:
+
+```powershell
+.\\scripts\\verify-gpu.ps1 -RequireCuda
+```
+
+See `docs/GPU-SETUP.md` before installing GPU dependencies.
 
 ## Security boundary
 
