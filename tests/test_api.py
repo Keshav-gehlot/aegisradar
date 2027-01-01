@@ -238,6 +238,49 @@ class ApiTests(unittest.TestCase):
         self.assertTrue(result["valid"])
         self.assertEqual(len(result["chain_head"]), 64)
 
+    def test_proxy_hash_chain_detects_record_tampering(self):
+        self.client.post("/api/v1/proxy-events", json=self.event("1" * 32), headers=self.headers)
+        with sqlite3.connect(os.environ["AEGIS_DB_PATH"]) as conn:
+            conn.execute("UPDATE proxy_events SET path='/tampered' WHERE trace_id=?", ("1" * 32,))
+        result = self.client.get("/api/v1/integrity", headers=self.headers).json()
+        self.assertFalse(result["valid"])
+        self.assertFalse(result["chains"]["proxy"]["valid"])
+
+    def test_flow_hash_chain_detects_record_tampering(self):
+        self.client.post("/api/v1/flows", json=self.flow("1" * 24), headers=self.headers)
+        with sqlite3.connect(os.environ["AEGIS_DB_PATH"]) as conn:
+            conn.execute("UPDATE flow_events SET bytes=999 WHERE flow_id=?", ("1" * 24,))
+        result = self.client.get("/api/v1/integrity", headers=self.headers).json()
+        self.assertFalse(result["valid"])
+        self.assertFalse(result["chains"]["flows"]["valid"])
+
+    def test_ioc_hash_chain_detects_record_tampering(self):
+        self.client.post("/api/v1/iocs", json=self.ioc(), headers=self.headers)
+        with sqlite3.connect(os.environ["AEGIS_DB_PATH"]) as conn:
+            conn.execute("UPDATE ioc_indicators SET confidence=99")
+        result = self.client.get("/api/v1/iocs/integrity", headers=self.headers).json()
+        self.assertFalse(result["valid"])
+
+    def test_agent_audit_chain_detects_tampering(self):
+        self.client.post("/api/v1/agent/plans", json={
+            "target": "juice-shop:3000",
+            "action": "health_check",
+            "purpose": "Check the local lab target health.",
+            "requested_by": "test-operator",
+        }, headers=self.headers)
+        with sqlite3.connect(os.environ["AEGIS_DB_PATH"]) as conn:
+            conn.execute("UPDATE agent_plan_events SET event_data='{}'")
+        result = self.client.get("/api/v1/agent/plans/integrity", headers=self.headers).json()
+        self.assertFalse(result["valid"])
+
+    def test_detection_hash_chain_detects_tampering(self):
+        self.client.post("/api/v1/flows", json=self.flow(), headers=self.headers)
+        self.client.post("/api/v1/detections", json=self.detection(), headers=self.headers)
+        with sqlite3.connect(os.environ["AEGIS_DB_PATH"]) as conn:
+            conn.execute("UPDATE model_detections SET class_scores='{\"0\":0.9,\"1\":0.1}'")
+        result = self.client.get("/api/v1/detections/integrity", headers=self.headers).json()
+        self.assertFalse(result["valid"])
+
     def test_dashboard_served(self):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
