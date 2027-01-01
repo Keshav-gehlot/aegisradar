@@ -40,6 +40,19 @@ class DetectionImporterTests(unittest.TestCase):
         try:
             with self.assertRaises(ValueError): module.load_prediction_file(path)
         finally: tmp.cleanup()
+    def test_integer_prediction_label_is_normalized(self):
+        row=self.record()
+        tmp,path=self.file({"model_artifact_sha256":"a"*64,"predictions":[row]})
+        try:
+            rows,_=module.load_prediction_file(path)
+            self.assertEqual(rows[0]["predicted_label"],"1")
+        finally: tmp.cleanup()
+    def test_prediction_label_must_match_highest_score(self):
+        row=self.record(); row["predicted_label"]="0"
+        tmp,path=self.file({"model_artifact_sha256":"a"*64,"predictions":[row]})
+        try:
+            with self.assertRaises(ValueError): module.load_prediction_file(path)
+        finally: tmp.cleanup()
     def test_bad_score_sum_rejected(self):
         row=self.record(); row["class_scores"]={"0":0.6,"1":0.6}
         tmp,path=self.file({"model_artifact_sha256":"a"*64,"predictions":[row]})
