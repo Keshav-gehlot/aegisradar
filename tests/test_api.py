@@ -90,6 +90,90 @@ class ApiTests(unittest.TestCase):
         self.assertTrue(result["valid"])
         self.assertEqual(len(result["chain_head"]), 64)
 
+
+    def test_agent_plan_is_awaiting_approval_only(self):
+        response = self.client.post("/api/v1/agent/plans", json={
+            "target": "http://juice-shop:3000/",
+            "action": "read_only_probe",
+            "purpose": "Read-only health verification of the local lab target.",
+            "requested_by": "test-operator",
+        }, headers=self.headers)
+        self.assertEqual(response.status_code, 200)
+        plan = response.json()
+        self.assertTrue(plan["allowed"])
+        self.assertEqual(plan["state"], "awaiting_approval")
+        self.assertFalse(plan["execution_enabled"])
+
+    def test_agent_policy_denies_public_target(self):
+        response = self.client.post("/api/v1/agent/plans", json={
+            "target": "https://example.com",
+            "action": "health_check",
+            "purpose": "A disallowed public target must be blocked.",
+            "requested_by": "test-operator",
+        }, headers=self.headers)
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()["allowed"])
+        self.assertEqual(response.json()["state"], "rejected_by_policy")
+        self.assertFalse(response.json()["execution_enabled"])
+
+    def test_agent_policy_denies_arbitrary_action(self):
+        response = self.client.post("/api/v1/agent/plans", json={
+            "target": "juice-shop:3000",
+            "action": "shell",
+            "purpose": "An arbitrary command must not be accepted.",
+            "requested_by": "test-operator",
+        }, headers=self.headers)
+        self.assertFalse(response.json()["allowed"])
+        self.assertEqual(response.json()["policy_reason"], "action_not_permitted")
+
+    def test_agent_human_approval_does_not_execute(self):
+        proposal = self.client.post("/api/v1/agent/plans", json={
+            "target": "juice-shop:3000",
+            "action": "health_check",
+            "purpose": "Check local lab target health.",
+            "requested_by": "test-operator",
+        }, headers=self.headers).json()
+        approval = self.client.post(
+            f"/api/v1/agent/plans/{proposal['plan_id']}/approve",
+            json={"approved_by": "reviewer-1"}, headers=self.headers,
+        )
+        self.assertEqual(approval.status_code, 200)
+        self.assertEqual(approval.json()["state"], "approved_no_execution")
+        self.assertFalse(approval.json()["execution_enabled"])
+
+    def test_agent_approval_cannot_be_repeated(self):
+        proposal = self.client.post("/api/v1/agent/plans", json={
+            "target": "juice-shop:3000", "action": "health_check",
+            "purpose": "Check local target health.", "requested_by": "test-operator",
+        }, headers=self.headers).json()
+        url = f"/api/v1/agent/plans/{proposal['plan_id']}/approve"
+        first = self.client.post(url, json={"approved_by": "reviewer-1"}, headers=self.headers)
+        second = self.client.post(url, json={"approved_by": "reviewer-1"}, headers=self.headers)
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(second.status_code, 409)
+
+    def test_agent_rejection_records_decision(self):
+        proposal = self.client.post("/api/v1/agent/plans", json={
+            "target": "localhost:8080", "action": "record_observation",
+            "purpose": "Record a local observation.", "requested_by": "test-operator",
+        }, headers=self.headers).json()
+        result = self.client.post(
+            f"/api/v1/agent/plans/{proposal['plan_id']}/reject",
+            json={"rejected_by": "reviewer-2", "reason": "Scope is not needed."},
+            headers=self.headers,
+        )
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json()["state"], "rejected_by_operator")
+
+    def test_agent_plan_audit_chain(self):
+        self.client.post("/api/v1/agent/plans", json={
+            "target": "juice-shop:3000", "action": "health_check",
+            "purpose": "Check local target health.", "requested_by": "test-operator",
+        }, headers=self.headers)
+        integrity = self.client.get("/api/v1/agent/plans/integrity", headers=self.headers).json()
+        self.assertTrue(integrity["valid"])
+        self.assertGreaterEqual(integrity["records_checked"], 1)
+
     def test_dashboard_served(self):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
