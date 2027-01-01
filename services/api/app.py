@@ -14,7 +14,7 @@ from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, status
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator\nfrom ioc_api import initialize_ioc_table, router as ioc_router
 
 DB_PATH = Path(os.getenv("AEGIS_DB_PATH", "./aegis.db"))
 API_TOKEN = os.getenv("AEGIS_API_TOKEN", "")

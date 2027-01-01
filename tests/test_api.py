@@ -39,6 +39,57 @@ class ApiTests(unittest.TestCase):
             "mean_packet_size": byte_count / 2, "bytes_per_second": float(byte_count),
         }
 
+
+    def ioc(self, value="203.0.113.77", source="synthetic-test-source", confidence=65):
+        return {
+            "indicator_type": "ipv4", "value": value, "source": source,
+            "confidence": confidence,
+            "first_seen": "2026-12-01T00:00:00+00:00",
+            "expires_at": "2027-02-01T00:00:00+00:00",
+            "reference": "local-test-fixture",
+        }
+
+    def test_ioc_ingest_list_and_normalization(self):
+        response = self.client.post("/api/v1/iocs", json=self.ioc(value=" 203.0.113.77 "), headers=self.headers)
+        self.assertEqual(response.status_code, 200)
+        listed = self.client.get("/api/v1/iocs", headers=self.headers).json()
+        self.assertTrue(any(item["value"] == "203.0.113.77" for item in listed["items"]))
+        self.assertEqual(listed["items"][0]["provenance_status"], "unverified")
+
+    def test_ioc_duplicate_and_conflicting_reuse(self):
+        payload = self.ioc()
+        first = self.client.post("/api/v1/iocs", json=payload, headers=self.headers)
+        second = self.client.post("/api/v1/iocs", json=payload, headers=self.headers)
+        changed = self.client.post("/api/v1/iocs", json=self.ioc(confidence=70), headers=self.headers)
+        self.assertFalse(first.json()["duplicate"])
+        self.assertTrue(second.json()["duplicate"])
+        self.assertEqual(changed.status_code, 409)
+
+    def test_ioc_expiry_filter(self):
+        expired = self.ioc(value="203.0.113.78")
+        expired["expires_at"] = "2026-12-31T00:00:00+00:00"
+        self.assertEqual(self.client.post("/api/v1/iocs", json=expired, headers=self.headers).status_code, 200)
+        listed = self.client.get("/api/v1/iocs?active_only=true", headers=self.headers).json()
+        self.assertFalse(any(item["value"] == "203.0.113.78" for item in listed["items"]))
+
+    def test_ioc_invalid_type_value_rejected(self):
+        payload = self.ioc(value="example.test")
+        self.assertEqual(self.client.post("/api/v1/iocs", json=payload, headers=self.headers).status_code, 422)
+
+    def test_ioc_matches_flow_as_unverified(self):
+        flow = self.flow("d" * 24)
+        flow["dst_ip"] = "203.0.113.77"
+        self.client.post("/api/v1/flows", json=flow, headers=self.headers)
+        self.client.post("/api/v1/iocs", json=self.ioc(), headers=self.headers)
+        matches = self.client.get("/api/v1/ioc-matches", headers=self.headers).json()
+        self.assertTrue(any(item["verdict"] == "unverified_match" for item in matches["items"]))
+
+    def test_ioc_hash_chain(self):
+        self.client.post("/api/v1/iocs", json=self.ioc(), headers=self.headers)
+        result = self.client.get("/api/v1/iocs/integrity", headers=self.headers).json()
+        self.assertTrue(result["valid"])
+        self.assertEqual(len(result["chain_head"]), 64)
+
     def test_dashboard_served(self):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
