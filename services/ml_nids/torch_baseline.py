@@ -192,6 +192,20 @@ def train_and_save(
     torch.save(artifact, model_path)
     model_sha256 = hashlib.sha256(model_path.read_bytes()).hexdigest()
 
+    device_metadata: dict[str, Any] = {
+        "torch_version": str(torch.__version__),
+        "cuda_runtime": torch.version.cuda,
+        **device_metadata,
+    }
+    if device.type == "cuda":
+        properties = torch.cuda.get_device_properties(device)
+        device_metadata.update({
+            "gpu_compute_capability": ".".join(
+                str(part) for part in torch.cuda.get_device_capability(device)
+            ),
+            "gpu_total_memory_bytes": int(properties.total_memory),
+        })
+
     report = {
         "dataset": dataset_path.name,
         "dataset_sha256": dataset_sha256,
